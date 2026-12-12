@@ -115,6 +115,8 @@ def _check_theme(tokens: Theme, what: str = "a theme") -> None:
             f"{what} maps exactly the modes {MODES} to tokens, got {got}. "
             "Pass {'light': {...}, 'dark': {...}}."
         )
+    if not all(isinstance(tokens[m], Mapping) for m in MODES):
+        raise ValueError(f"{what}: each mode maps a token name to a colour")
     light, dark = set(tokens["light"]), set(tokens["dark"])
     if light != dark:
         raise ValueError(
@@ -141,15 +143,37 @@ def merge_themes(*themes: Theme) -> dict:
 
 
 def _split_selectors(selector: str) -> list[str]:
-    """A selector list split at its top-level commas (not those inside ``:is(...)``)."""
-    parts, depth, cur = [], 0, ""
-    for ch in selector:
-        depth += {"(": 1, ")": -1}.get(ch, 0)
-        if ch == "," and depth == 0:
+    """A selector list split at its top-level commas: not those inside ``(...)``, ``[...]``,
+    a quoted string, or escaped with ``\\``. Unbalanced brackets or quotes are an error,
+    since a selector cut in the wrong place could escape the scope."""
+    parts, cur, stack, quote, i = [], "", [], "", 0
+    pairs = {"(": ")", "[": "]"}
+    while i < len(selector):
+        ch = selector[i]
+        if ch == "\\":
+            cur += selector[i : i + 2]
+            i += 2
+            continue
+        if quote:
+            quote = "" if ch == quote else quote
+        elif ch in "\"'":
+            quote = ch
+        elif ch in pairs:
+            stack.append(pairs[ch])
+        elif ch in ")]":
+            if not stack or stack.pop() != ch:
+                raise ValueError(f"unbalanced {ch!r} in selector {selector!r}")
+        elif ch == "," and not stack:
             parts.append(cur)
             cur = ""
-        else:
-            cur += ch
+            i += 1
+            continue
+        cur += ch
+        i += 1
+    if stack or quote:
+        raise ValueError(f"unclosed bracket or quote in selector {selector!r}")
+    if "/*" in selector:
+        raise ValueError(f"no comments in a selector: {selector!r}")
     return [p.strip() for p in parts + [cur] if p.strip()]
 
 
@@ -161,8 +185,11 @@ def _scoped(scope_prefix: str, selector: str) -> str:
     return ",".join(f"{scope_prefix}{part}" for part in parts)
 
 
-def _token_of(value: str) -> Optional[str]:
-    return value[1:] if value.startswith(TOKEN_MARK) else None
+def _token_of(value: object) -> Optional[str]:
+    """The token a value names (``"$fg"`` names ``fg``; the whole value, nothing after it)."""
+    return (
+        value[1:] if isinstance(value, str) and value.startswith(TOKEN_MARK) else None
+    )
 
 
 def _declarations(
@@ -173,7 +200,7 @@ def _declarations(
     def value(v: str) -> str:
         name = _token_of(v)
         if name is None:
-            return v
+            return str(v)
         if var_prefix is None:
             return colours[name]
         return f"var(--{var_prefix}{name}, {colours[name]})"
@@ -183,6 +210,12 @@ def _declarations(
 
 def _check_rules(rules: Rules, names: set) -> None:
     for sel, props in rules.items():
+        if any(
+            c in text for text in (sel, *props, *map(str, props.values())) for c in "<&"
+        ):
+            raise ValueError(
+                f"rule {sel!r}: '<' and '&' would break the SVG's XML; leave them out"
+            )
         unknown = sorted(
             v
             for v in props.values()
@@ -221,7 +254,7 @@ def style_block(
     """The ``<style>`` element for a drawing whose root has ``class="{scope}"``.
 
     ``var_prefix`` names the custom properties ``--{var_prefix}{token}``. The default,
-    none, is for drawings meant to share their page's token names (a document whose
+    ``""`` (no prefix), is for drawings meant to share their page's token names (a document whose
     figures follow its theme); a prefix (``"fig-"``) keeps a page's own ``--bg`` from
     restyling the drawing by accident. ``None`` writes bare colours, for renderers that do
     not support custom properties.

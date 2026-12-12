@@ -177,3 +177,35 @@ def test_scope_is_one_css_class_name(scope):
 def test_var_prefix_is_checked(prefix):
     with pytest.raises(ValueError):
         style_block("s", var_prefix=prefix)
+
+
+@pytest.mark.parametrize(
+    "selector, scoped",
+    [
+        ('[data-k="("], .b', '.s [data-k="("],.s .b'),
+        ('.x[title="a,b"]', '.s .x[title="a,b"]'),
+        (".a\\,b, .c", ".s .a\\,b,.s .c"),
+        (":is(.a, [x=')']) .c", ":is(.a, [x=')']) .c"),
+    ],
+)
+def test_commas_in_strings_brackets_and_escapes_do_not_split(selector, scoped):
+    css = style_block("s", tokens=THEME, rules={selector: {"fill": "$ink"}})
+    expected = scoped if scoped.startswith(".s ") else f".s {scoped}"
+    assert f"{expected}{{fill:var(--ink, #111111)}}" in css
+
+
+@pytest.mark.parametrize("selector", ['.a[x="(]', ".a)", ".a(", "[x", ".a /* , */ .b"])
+def test_a_selector_that_could_escape_its_scope_is_refused(selector):
+    with pytest.raises(ValueError):
+        style_block("s", tokens=THEME, rules={selector: {"fill": "$ink"}})
+
+
+def test_non_text_values_are_written_as_text():
+    css = style_block("s", tokens=THEME, rules={".a": {"stroke-width": 2, "fill": "$ink"}})
+    assert ".s .a{stroke-width:2;fill:var(--ink, #111111)}" in css
+
+
+@pytest.mark.parametrize("rule", [{".a": {"font-family": "'Tom & Jerry'"}}, {".a</style>": {"fill": "none"}}])
+def test_what_would_break_the_xml_is_refused(rule):
+    with pytest.raises(ValueError):
+        style_block("s", tokens=THEME, rules=rule)

@@ -41,7 +41,7 @@ css = style_block("fig", tokens=theme, rules={**RULES, ".accent": {"fill": "$acc
 
 The defaults are a neutral palette (`bg`, `fg`, `mut`, `border`, `strong`, `chip`, `soft`) and a small class vocabulary written against it (`.fg`, `.mut`, `.card`, `.chip`, `.rule`, `.ico` and so on). With no `var_prefix` the properties are `--bg`, `--fg` and so on: right for figures meant to follow their document's own tokens, and a reason to pass a prefix for drawings that will be inlined in pages you do not control.
 
-Two limits: `data-theme` is read on the drawing's own root (a page's theme toggle on `<html>` reaches an inlined drawing through the page's `--token` values instead), and a drawing nested in another with the same scope follows the outer one's mode.
+Three limits: renderers without `:where()` or media queries (some older SVG libraries) show the light colours only; `data-theme` is read on the drawing's own root (a page's theme toggle on `<html>` reaches an inlined drawing through the page's `--token` values instead), and a drawing nested in another with the same scope follows the outer one's mode.
 
 ## Text
 
