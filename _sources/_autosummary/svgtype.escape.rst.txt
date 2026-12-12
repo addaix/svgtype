@@ -1,0 +1,12 @@
+svgtype.escape
+==============
+
+.. automodule:: svgtype.escape
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      esc
+   

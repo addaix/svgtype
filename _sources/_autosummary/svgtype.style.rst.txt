@@ -1,0 +1,22 @@
+svgtype.style
+=============
+
+.. automodule:: svgtype.style
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      Theme
+      Rules
+      TOKENS
+      RULES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      merge_themes
+      style_block
+   

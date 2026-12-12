@@ -1,0 +1,24 @@
+svgtype.text
+============
+
+.. automodule:: svgtype.text
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      NARROWER
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      caps_width
+      char_widths
+      fit_size
+      text_width
+      wrap
+      wrap_name
+      wrap_path
+   

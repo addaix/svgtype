@@ -1,0 +1,22 @@
+# svgtype
+
+> Theme and typeset self-contained SVG drawings: scoped light/dark style blocks with var(--token, #hex) colours, and text measured and wrapped in advance. Standard library only.
+
+
+## Pages
+
+- [svgtype](index.html.md): Theme and typeset self-contained SVG drawings, with the standard library only.
+- [API reference](api.html.md): | &#96;svgtype&#96;   | Theme and typeset self-contained SVG drawings, with the standard library only.   |
+- [svgtype](_autosummary/svgtype.html.md): Theme and typeset self-contained SVG drawings, with the standard library only.
+- [svgtype.escape](_autosummary/svgtype.escape.html.md): Escape text for XML, dropping the characters XML 1.0 forbids.
+- [svgtype.style](_autosummary/svgtype.style.html.md): Scoped, themable &#96;&lt;style&gt;&#96; blocks for self-contained SVG drawings.
+- [svgtype.text](_autosummary/svgtype.text.html.md): Measure and wrap text for SVG, which neither measures nor wraps it.
+- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-12 09:57 UTC&#42;&#42; from commit &lt;a href="https://github.com/add...
+
+## Optional
+
+- [svgtype.md](svgtype.md): Complete documentation in a single file.
+
+## Build
+
+- [build_info.json](build_info.json): build provenance (commit, version, tool versions, whether the docs match the package)

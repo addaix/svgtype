@@ -1,0 +1,30 @@
+﻿svgtype
+=======
+
+.. automodule:: svgtype
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      caps_width
+      char_widths
+      esc
+      fit_size
+      merge_themes
+      style_block
+      text_width
+      wrap
+      wrap_name
+      wrap_path
+   
+.. rubric:: Modules
+
+.. autosummary::
+   :toctree:
+   :recursive:
+
+   escape
+   style
+   text

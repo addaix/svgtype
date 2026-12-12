@@ -1,0 +1,15 @@
+# svgtype
+
+> Theme and typeset self-contained SVG drawings: scoped light/dark style blocks with var(--token, #hex) colours, and text measured and wrapped in advance. Standard library only.
+
+
+## Pages in this subsection
+
+- [svgtype](svgtype.html.md): Theme and typeset self-contained SVG drawings, with the standard library only.
+- [svgtype.escape](svgtype.escape.html.md): Escape text for XML, dropping the characters XML 1.0 forbids.
+- [svgtype.style](svgtype.style.html.md): Scoped, themable &#96;&lt;style&gt;&#96; blocks for self-contained SVG drawings.
+- [svgtype.text](svgtype.text.html.md): Measure and wrap text for SVG, which neither measures nor wraps it.
+
+## Optional
+
+- [Top-level llms.txt](../llms.txt): Complete documentation index.
