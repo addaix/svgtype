@@ -30,16 +30,18 @@ svg = (
 - **Host-themable.** Each colour is written `var(--token, #hex)`. Inlined in a page that defines `--token`, the page wins, so a document's theme restyles figures drawn earlier; opened alone or shown as an `<img>`, the hex applies. `var_prefix="fig-"` names the properties `--fig-token`; `var_prefix=None` writes bare colours for renderers without custom-property support.
 - **Light and dark.** Dark mode follows `prefers-color-scheme`, and `data-theme="dark"` or `data-theme="light"` on the root overrides it either way.
 
-`tokens` is a theme, `{"light": {name: colour}, "dark": {name: colour}}` with the same names in both modes. `rules` maps a selector to its declarations; a value that names a token becomes a colour, any other value is written as given:
+`tokens` is a theme, `{"light": {name: colour}, "dark": {name: colour}}` with the same names in both modes. `rules` maps a selector to its declarations; a value `"$name"` refers to a token and becomes its colour, any other value is written as given. Light and dark rules have the same specificity (the mode part of each selector sits in `:where()`), so rules keep the order they were given in, in both modes:
 
 ```python
 from svgtype import TOKENS, RULES, merge_themes, style_block
 
 theme = merge_themes(TOKENS, {"light": {"accent": "#0b6e5f"}, "dark": {"accent": "#5fd4bf"}})
-css = style_block("fig", tokens=theme, rules={**RULES, ".accent": {"fill": "accent"}})
+css = style_block("fig", tokens=theme, rules={**RULES, ".accent": {"fill": "$accent"}})
 ```
 
-The defaults are a neutral palette (`bg`, `fg`, `mut`, `border`, `strong`, `chip`, `soft`) and a small class vocabulary written against it (`.fg`, `.mut`, `.card`, `.chip`, `.rule`, `.ico` and so on).
+The defaults are a neutral palette (`bg`, `fg`, `mut`, `border`, `strong`, `chip`, `soft`) and a small class vocabulary written against it (`.fg`, `.mut`, `.card`, `.chip`, `.rule`, `.ico` and so on). With no `var_prefix` the properties are `--bg`, `--fg` and so on: right for figures meant to follow their document's own tokens, and a reason to pass a prefix for drawings that will be inlined in pages you do not control.
+
+Two limits: `data-theme` is read on the drawing's own root (a page's theme toggle on `<html>` reaches an inlined drawing through the page's `--token` values instead), and a drawing nested in another with the same scope follows the outer one's mode.
 
 ## Text
 

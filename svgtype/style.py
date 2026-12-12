@@ -4,9 +4,9 @@ A drawing carries its own ``<style>``. :func:`style_block` writes it from two ta
 
 - **tokens**, a theme: ``{"light": {name: colour}, "dark": {name: colour}}``, the same
   token names in both modes (:data:`TOKENS`, a neutral palette, is the default);
-- **rules**: ``{selector: {css property: value}}``, where a value that names a token is
-  written as ``var(--{prefix}{name}, colour)`` and any other value is written as given
-  (:data:`RULES`, a neutral class vocabulary, is the default).
+- **rules**: ``{selector: {css property: value}}``, where a value ``"$name"`` refers to a
+  token and is written ``var(--{prefix}name, colour)``, and any other value is written
+  as given (:data:`RULES`, a small class vocabulary, is the default).
 
 Three properties hold for every block it writes:
 
@@ -16,24 +16,31 @@ Three properties hold for every block it writes:
   page wins (a document theme restyles figures drawn earlier); opened alone, or as an
   ``<img>``, the hex applies;
 - dark mode follows ``prefers-color-scheme``, and an explicit ``data-theme="dark"`` or
-  ``data-theme="light"`` on the root overrides it either way.
+  ``data-theme="light"`` on the root overrides it either way. The mode part of a selector
+  sits in ``:where()``, so light and dark rules have the same specificity and the rules
+  keep the order they were given in, in both modes.
+
+Two limits: ``data-theme`` is read on the drawing's own root (a page's theme toggle on
+``<html>`` reaches an inlined drawing through the page's ``--token`` values instead), and
+a drawing nested in another with the same scope follows the outer one's mode.
 
 >>> css = style_block("fig")
 >>> ".fig .fg{fill:var(--fg, #17181b)}" in css
 True
->>> '.fig[data-theme="dark"] .fg{fill:var(--fg, #ececef)}' in css
+>>> '.fig:where([data-theme="dark"]) .fg{fill:var(--fg, #ececef)}' in css
 True
 """
 
 from __future__ import annotations
 
+import re
 from typing import Mapping, Optional
 
 from svgtype.text import MONO, SANS
 
 #: A theme: per mode (``light``, ``dark``), token name to colour.
 Theme = Mapping[str, Mapping[str, str]]
-#: Selector (inside the scope) to ``{css property: token name or literal value}``.
+#: Selector (inside the scope) to ``{css property: "$token" or a literal value}``.
 Rules = Mapping[str, Mapping[str, str]]
 
 MODES = ("light", "dark")
@@ -61,8 +68,8 @@ TOKENS: Theme = {
     ),
 }
 
-#: The neutral class vocabulary, written against :data:`TOKENS`. Rules with no token
-#: (fonts, the icon stroke style) are written once; the others once per mode.
+#: A small class vocabulary written against :data:`TOKENS` (ground, text, lines, chips,
+#: icons). Pass your own, or extend it: ``{**RULES, ".accent": {"fill": "$accent"}}``.
 RULES: Rules = {
     "text": {"font-family": SANS},
     ".sans": {"font-family": SANS},
@@ -74,76 +81,122 @@ RULES: Rules = {
         "stroke-linejoin": "round",
     },
     ".tnum": {"font-variant-numeric": "tabular-nums"},
-    ".card": {"fill": "bg", "stroke": "border"},
-    ".fg": {"fill": "fg"},
-    ".mut": {"fill": "mut"},
-    ".rule": {"stroke": "border"},
-    ".rule2": {"stroke": "strong"},
-    ".chip": {"fill": "chip", "stroke": "border"},
-    ".soft": {"fill": "soft"},
-    ".ink": {"fill": "fg"},
-    ".onink": {"fill": "bg"},
-    ".arrow": {"fill": "strong"},
-    ".ico.fgs": {"stroke": "fg"},
-    ".ico.muts": {"stroke": "mut"},
-    ".ico.oninks": {"stroke": "bg"},
-    ".dashb": {"fill": "none", "stroke": "strong"},
-    ".inks": {"stroke": "fg"},
-    ".muts": {"stroke": "mut"},
-    ".cardf": {"fill": "bg"},
+    ".card": {"fill": "$bg", "stroke": "$border"},
+    ".fg": {"fill": "$fg"},
+    ".mut": {"fill": "$mut"},
+    ".rule": {"stroke": "$border"},
+    ".rule2": {"stroke": "$strong"},
+    ".chip": {"fill": "$chip", "stroke": "$border"},
+    ".soft": {"fill": "$soft"},
+    ".ink": {"fill": "$fg"},
+    ".onink": {"fill": "$bg"},
+    ".arrow": {"fill": "$strong"},
+    ".ico.fgs": {"stroke": "$fg"},
+    ".ico.muts": {"stroke": "$mut"},
+    ".ico.oninks": {"stroke": "$bg"},
+    ".dashb": {"fill": "none", "stroke": "$strong"},
+    ".inks": {"stroke": "$fg"},
+    ".muts": {"stroke": "$mut"},
+    ".cardf": {"fill": "$bg"},
 }
 
 
-def merge_themes(*themes: Theme) -> dict:
-    """Merge themes mode by mode, later ones winning.
-
-    >>> merge_themes(TOKENS, {"light": {"fg": "#000"}, "dark": {"fg": "#fff"}})["dark"]["fg"]
-    '#fff'
-    """
-    out: dict = {mode: {} for mode in MODES}
-    for theme in themes:
-        for mode in MODES:
-            out[mode].update(theme.get(mode, {}))
-    return out
+#: A CSS identifier (a scope class, a token name): ASCII, not starting with a digit.
+_IDENT = re.compile(r"-?[_a-zA-Z][_a-zA-Z0-9-]*")
+#: What may prefix the custom properties' names (``--{prefix}{token}``).
+_PREFIX = re.compile(r"[_a-zA-Z0-9-]*")
+TOKEN_MARK = "$"
 
 
-def _check_theme(tokens: Theme) -> None:
-    missing_modes = [m for m in MODES if m not in tokens]
-    if missing_modes:
+def _check_theme(tokens: Theme, what: str = "a theme") -> None:
+    if not isinstance(tokens, Mapping) or set(tokens) != set(MODES):
+        got = sorted(tokens) if isinstance(tokens, Mapping) else type(tokens).__name__
         raise ValueError(
-            f"a theme needs both modes {MODES}; missing {missing_modes}. "
+            f"{what} maps exactly the modes {MODES} to tokens, got {got}. "
             "Pass {'light': {...}, 'dark': {...}}."
         )
     light, dark = set(tokens["light"]), set(tokens["dark"])
     if light != dark:
         raise ValueError(
-            "light and dark must name the same tokens; "
+            f"{what}: light and dark must name the same tokens; "
             f"only in light: {sorted(light - dark)}, only in dark: {sorted(dark - light)}"
         )
+    bad = sorted(n for n in light if not _IDENT.fullmatch(n))
+    if bad:
+        raise ValueError(f"{what}: token names must be CSS identifiers, not {bad}")
+
+
+def merge_themes(*themes: Theme) -> dict:
+    """Merge themes mode by mode, later ones winning; each must be a whole theme.
+
+    >>> merge_themes(TOKENS, {"light": {"fg": "#000"}, "dark": {"fg": "#fff"}})["dark"]["fg"]
+    '#fff'
+    """
+    out: dict = {mode: {} for mode in MODES}
+    for n, theme in enumerate(themes, 1):
+        _check_theme(theme, f"theme {n}")
+        for mode in MODES:
+            out[mode].update(theme[mode])
+    return out
+
+
+def _split_selectors(selector: str) -> list[str]:
+    """A selector list split at its top-level commas (not those inside ``:is(...)``)."""
+    parts, depth, cur = [], 0, ""
+    for ch in selector:
+        depth += {"(": 1, ")": -1}.get(ch, 0)
+        if ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    return [p.strip() for p in parts + [cur] if p.strip()]
 
 
 def _scoped(scope_prefix: str, selector: str) -> str:
     """``.fg, .mut`` under ``.s `` is ``.s .fg,.s .mut``: each part of a list scoped."""
-    return ",".join(f"{scope_prefix}{part.strip()}" for part in selector.split(","))
+    parts = _split_selectors(selector)
+    if not parts:
+        raise ValueError(f"an empty selector: {selector!r}")
+    return ",".join(f"{scope_prefix}{part}" for part in parts)
+
+
+def _token_of(value: str) -> Optional[str]:
+    return value[1:] if value.startswith(TOKEN_MARK) else None
 
 
 def _declarations(
     props: Mapping[str, str],
-    colours: Optional[Mapping[str, str]],
+    colours: Mapping[str, str],
     var_prefix: Optional[str],
 ) -> str:
     def value(v: str) -> str:
-        if colours is None or v not in colours:
+        name = _token_of(v)
+        if name is None:
             return v
         if var_prefix is None:
-            return colours[v]
-        return f"var(--{var_prefix}{v}, {colours[v]})"
+            return colours[name]
+        return f"var(--{var_prefix}{name}, {colours[name]})"
 
     return ";".join(f"{k}:{value(v)}" for k, v in props.items())
 
 
-def _uses_tokens(props: Mapping[str, str], names: set) -> bool:
-    return any(v in names for v in props.values())
+def _check_rules(rules: Rules, names: set) -> None:
+    for sel, props in rules.items():
+        unknown = sorted(
+            v
+            for v in props.values()
+            if _token_of(v) is not None and _token_of(v) not in names
+        )
+        if unknown:
+            raise ValueError(
+                f"rule {sel!r} refers to tokens the theme does not have: {unknown}; "
+                f"tokens: {sorted(names)}"
+            )
+
+
+def _themed(props: Mapping[str, str]) -> bool:
+    return any(_token_of(v) is not None for v in props.values())
 
 
 def _block(
@@ -167,32 +220,44 @@ def style_block(
 ) -> str:
     """The ``<style>`` element for a drawing whose root has ``class="{scope}"``.
 
-    ``var_prefix`` names the custom properties (``--{var_prefix}{token}``), so a host
-    page can theme drawings from one source without its own ``--bg`` colliding by
-    accident; ``None`` writes bare colours, for renderers that do not support custom
-    properties.
+    ``var_prefix`` names the custom properties ``--{var_prefix}{token}``. The default,
+    none, is for drawings meant to share their page's token names (a document whose
+    figures follow its theme); a prefix (``"fig-"``) keeps a page's own ``--bg`` from
+    restyling the drawing by accident. ``None`` writes bare colours, for renderers that do
+    not support custom properties.
+
+    The dark blocks repeat the rules from the first one that uses a token, in order, so a
+    later rule still wins over an earlier one in dark as it does in light.
 
     >>> css = style_block("s", tokens={"light": {"a": "#111"}, "dark": {"a": "#eee"}},
-    ...                   rules={".x": {"fill": "a", "stroke": "none"}}, var_prefix=None)
+    ...                   rules={".x": {"fill": "$a", "stroke": "none"}}, var_prefix=None)
     >>> css  # doctest: +NORMALIZE_WHITESPACE
-    '<style>.s .x{fill:#111;stroke:none}@media (prefers-color-scheme:dark){.s:not([data-theme="light"]) .x{fill:#eee;stroke:none}}.s[data-theme="dark"] .x{fill:#eee;stroke:none}</style>'
+    '<style>.s .x{fill:#111;stroke:none}@media (prefers-color-scheme:dark){.s:where(:not([data-theme="light"])) .x{fill:#eee;stroke:none}}.s:where([data-theme="dark"]) .x{fill:#eee;stroke:none}</style>'
     """
-    if not scope or any(c in scope for c in " .,#[]{}:>"):
-        raise ValueError(f"scope must be one bare class name, got {scope!r}")
+    if not isinstance(scope, str) or not _IDENT.fullmatch(scope):
+        raise ValueError(
+            f"scope must be one CSS class name ([_a-zA-Z][_a-zA-Z0-9-]*), got {scope!r}"
+        )
+    if var_prefix is not None and not _PREFIX.fullmatch(var_prefix):
+        raise ValueError(
+            f"var_prefix may hold only letters, digits, '_' and '-', got {var_prefix!r}"
+        )
     _check_theme(tokens)
-    names = set(tokens["light"])
-    fixed = {s: p for s, p in rules.items() if not _uses_tokens(p, names)}
-    themed = {s: p for s, p in rules.items() if _uses_tokens(p, names)}
+    _check_rules(rules, set(tokens["light"]))
+    items = list(rules.items())
+    first = next((i for i, (_, p) in enumerate(items) if _themed(p)), len(items))
+    dark_rules = dict(items[first:])
     base = f".{scope} "
-    dark_pref = f'.{scope}:not([data-theme="light"]) '
-    dark_set = f'.{scope}[data-theme="dark"] '
+    dark_pref = f'.{scope}:where(:not([data-theme="light"])) '
+    dark_set = f'.{scope}:where([data-theme="dark"]) '
+    if not dark_rules:
+        return f"<style>{_block(base, rules, tokens['light'], var_prefix)}</style>"
     return (
         "<style>"
-        + _block(base, fixed, {}, var_prefix)
-        + _block(base, themed, tokens["light"], var_prefix)
+        + _block(base, rules, tokens["light"], var_prefix)
         + "@media (prefers-color-scheme:dark){"
-        + _block(dark_pref, themed, tokens["dark"], var_prefix)
+        + _block(dark_pref, dark_rules, tokens["dark"], var_prefix)
         + "}"
-        + _block(dark_set, themed, tokens["dark"], var_prefix)
+        + _block(dark_set, dark_rules, tokens["dark"], var_prefix)
         + "</style>"
     )

@@ -83,3 +83,16 @@ def test_fit_size_shrinks_to_fit_down_to_the_floor():
 def test_esc_drops_what_xml_forbids():
     assert esc("a\x00b\x1fc￾") == "abc"
     assert esc("<&\"'>") == "&lt;&amp;&quot;&#x27;&gt;"
+
+
+def test_measures_match_the_values_pinned_when_they_left_opsward():
+    """Values opsward.svgkit gave before the move (addaix/opsward#113): a change to the
+    table or the arithmetic shows here."""
+    assert text_width("Hamburg Wy", 14) == pytest.approx(84.826)
+    assert text_width("ab `cd` ef", 12, "serif", 700) == pytest.approx(46.90416)
+    assert caps_width("Skill", 10) == pytest.approx(33.19)
+    assert wrap("the quick brown fox jumps over the lazy dog again", 150, 12) == [
+        "the quick brown fox jumps",
+        "over the lazy dog again",
+    ]
+    assert fit_size("opsward-weekly-report", 120, 16) == 9.6
