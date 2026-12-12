@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """Theme and typeset self-contained SVG drawings, with the standard library only.
 
 An SVG that must look right as an ``<img>`` in a README, inline in a page, and opened

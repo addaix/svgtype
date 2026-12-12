@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """Scoped, themable ``<style>`` blocks for self-contained SVG drawings.
 
 A drawing carries its own ``<style>``. :func:`style_block` writes it from two tables:
