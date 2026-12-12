@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """Measure and wrap text for SVG, which neither measures nor wraps it.
 
 The drawing must lay text out before a browser sees it, with no font file and no

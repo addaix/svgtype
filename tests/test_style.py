@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """style_block: the three requirements of addaix/opsward#113, the cascade, and its errors."""
 
 import re

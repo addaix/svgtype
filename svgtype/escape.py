@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """Escape text for XML, dropping the characters XML 1.0 forbids.
 
 ``html.escape`` alone leaves control characters and lone surrogates in place, and one of

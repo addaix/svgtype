@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
 """Text measuring and wrapping, and esc (moved from opsward.svgkit, addaix/opsward#113)."""
 
 import pytest
