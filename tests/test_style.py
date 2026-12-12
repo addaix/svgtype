@@ -209,3 +209,57 @@ def test_non_text_values_are_written_as_text():
 def test_what_would_break_the_xml_is_refused(rule):
     with pytest.raises(ValueError):
         style_block("s", tokens=THEME, rules=rule)
+
+
+# Round 3 of the review: every way found to close a rule and open an unscoped one is refused.
+@pytest.mark.parametrize(
+    "rules",
+    [
+        {".a{} body": {"fill": "$ink"}},
+        {"}body": {"fill": "$ink"}},
+        {".x": {"fill}body{fill": "$ink"}},
+        {".x": {"fill": "red}body{fill:red"}},
+        {".x": {"fill": "red)}body{fill:red"}},
+        {".x": {"fill": "red;stroke:blue"}},
+        {"~ p": {"fill": "$ink"}},
+        {"+ p": {"fill": "$ink"}},
+        {'[a="]]>"]': {"fill": "$ink"}},
+        {".x": {"fill": "]]>"}},
+        {".x": {"fill": "\x01"}},
+        {5: {"fill": "$ink"}},
+        {".x": {5: "red"}},
+        {".x": "red"},
+        {".x": {"fill": "'"}},
+        {".x": {"fill": "red\\"}},
+        {".x\\": {"fill": "$ink"}},
+        {".a,,.b": {"fill": "$ink"}},
+    ],
+)
+def test_nothing_can_leave_its_rule(rules):
+    with pytest.raises(ValueError):
+        style_block("s", tokens=THEME, rules=rules)
+
+
+@pytest.mark.parametrize("colour", ["red)}body{fill:red", "red}body{fill:red", "<b>", "]]>"])
+@pytest.mark.parametrize("var_prefix", ["", None])
+def test_a_theme_colour_cannot_leave_its_rule(colour, var_prefix):
+    theme = {"light": {"ink": colour}, "dark": {"ink": "#eee"}}
+    with pytest.raises(ValueError):
+        style_block("s", tokens=theme, rules=RULE, var_prefix=var_prefix)
+
+
+def test_every_rule_of_a_valid_block_is_inside_the_scope():
+    """Parse the output's top level: one style element, rules only under .s or the dark media query."""
+    css = style_block("s", tokens=THEME, rules={**RULE, ".y > .z": {"fill": "rgb(1, 2, 3)"}})
+    body = css.removeprefix("<style>").removesuffix("</style>")
+    depth, top = 0, []
+    for ch in body:
+        if ch == "{" and depth == 0:
+            top.append("")
+        depth += {"{": 1, "}": -1}.get(ch, 0)
+        assert depth >= 0
+    assert depth == 0
+    heads = re.findall(r"(?:^|\})([^{}]+)\{", body)
+    for head in heads:
+        for part in head.split(","):
+            assert part.startswith(".s") or part.startswith("@media") or part.startswith(" .s"), part

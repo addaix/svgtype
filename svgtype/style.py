@@ -36,6 +36,7 @@ from __future__ import annotations
 import re
 from typing import Mapping, Optional
 
+from svgtype.escape import _NOT_XML
 from svgtype.text import MONO, SANS
 
 #: A theme: per mode (``light``, ``dark``), token name to colour.
@@ -126,6 +127,9 @@ def _check_theme(tokens: Theme, what: str = "a theme") -> None:
     bad = sorted(n for n in light if not _IDENT.fullmatch(n))
     if bad:
         raise ValueError(f"{what}: token names must be CSS identifiers, not {bad}")
+    for mode in MODES:
+        for name, colour in tokens[mode].items():
+            _scan(colour, f"{what}: the {mode} colour of {name!r}")
 
 
 def merge_themes(*themes: Theme) -> dict:
@@ -142,16 +146,33 @@ def merge_themes(*themes: Theme) -> dict:
     return out
 
 
-def _split_selectors(selector: str) -> list[str]:
-    """A selector list split at its top-level commas: not those inside ``(...)``, ``[...]``,
-    a quoted string, or escaped with ``\\``. Unbalanced brackets or quotes are an error,
-    since a selector cut in the wrong place could escape the scope."""
+#: Characters no selector, property or value may hold: each could close the rule (and open
+#: an unscoped one) or break the SVG's XML.
+_FORBIDDEN = frozenset("{};<&")
+#: A CSS property name (custom properties included).
+_PROPERTY = re.compile(r"-{0,2}[_a-zA-Z][_a-zA-Z0-9-]*")
+
+
+def _scan(text: str, what: str) -> list[str]:
+    """``text`` split at its top-level commas (not inside ``(...)``, ``[...]``, a quoted string,
+    or escaped with a backslash), after checking it cannot leave its rule: no ``{ } ; < &``, no
+    ``]]>``, no character XML 1.0 forbids, no comment, brackets and quotes balanced, no trailing
+    backslash. Anything else is a :class:`ValueError` naming ``what``."""
+    if not isinstance(text, str):
+        raise ValueError(f"{what} must be text, got {type(text).__name__}")
+    if _FORBIDDEN & set(text) or "]]>" in text or "/*" in text or _NOT_XML.search(text):
+        raise ValueError(
+            f"{what} {text!r} holds a character that could break out of its rule "
+            "('{', '}', ';', '<', '&', ']]>', a comment or a control character)"
+        )
     parts, cur, stack, quote, i = [], "", [], "", 0
     pairs = {"(": ")", "[": "]"}
-    while i < len(selector):
-        ch = selector[i]
+    while i < len(text):
+        ch = text[i]
         if ch == "\\":
-            cur += selector[i : i + 2]
+            if i + 1 >= len(text):
+                raise ValueError(f"{what} {text!r} ends with a backslash")
+            cur += text[i : i + 2]
             i += 2
             continue
         if quote:
@@ -162,7 +183,7 @@ def _split_selectors(selector: str) -> list[str]:
             stack.append(pairs[ch])
         elif ch in ")]":
             if not stack or stack.pop() != ch:
-                raise ValueError(f"unbalanced {ch!r} in selector {selector!r}")
+                raise ValueError(f"unbalanced {ch!r} in {what} {text!r}")
         elif ch == "," and not stack:
             parts.append(cur)
             cur = ""
@@ -171,10 +192,20 @@ def _split_selectors(selector: str) -> list[str]:
         cur += ch
         i += 1
     if stack or quote:
-        raise ValueError(f"unclosed bracket or quote in selector {selector!r}")
-    if "/*" in selector:
-        raise ValueError(f"no comments in a selector: {selector!r}")
-    return [p.strip() for p in parts + [cur] if p.strip()]
+        raise ValueError(f"unclosed bracket or quote in {what} {text!r}")
+    return [p.strip() for p in parts + [cur]]
+
+
+def _split_selectors(selector: str) -> list[str]:
+    """A selector list split at its top-level commas; each part must be a selector that stays
+    inside the scope (not empty, not starting with a sibling combinator ``~`` or ``+``)."""
+    parts = _scan(selector, "selector")
+    if any(not p or p[0] in "~+" for p in parts):
+        raise ValueError(
+            f"selector {selector!r}: every part must select inside the drawing "
+            "(not empty, not starting with '~' or '+')"
+        )
+    return parts
 
 
 def _scoped(scope_prefix: str, selector: str) -> str:
@@ -209,13 +240,21 @@ def _declarations(
 
 
 def _check_rules(rules: Rules, names: set) -> None:
+    if not isinstance(rules, Mapping):
+        raise ValueError(
+            f"rules map a selector to its declarations, got {type(rules).__name__}"
+        )
     for sel, props in rules.items():
-        if any(
-            c in text for text in (sel, *props, *map(str, props.values())) for c in "<&"
-        ):
+        _split_selectors(sel)
+        if not isinstance(props, Mapping):
             raise ValueError(
-                f"rule {sel!r}: '<' and '&' would break the SVG's XML; leave them out"
+                f"rule {sel!r}: its declarations map a property to a value"
             )
+        for prop, value in props.items():
+            if not isinstance(prop, str) or not _PROPERTY.fullmatch(prop):
+                raise ValueError(f"rule {sel!r}: {prop!r} is not a CSS property name")
+            if _token_of(value) is None:
+                _scan(str(value), f"rule {sel!r} value")
         unknown = sorted(
             v
             for v in props.values()
