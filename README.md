@@ -35,7 +35,9 @@ svg = (
 ```python
 from svgtype import TOKENS, RULES, merge_themes, style_block
 
-theme = merge_themes(TOKENS, {"light": {"accent": "#0b6e5f"}, "dark": {"accent": "#5fd4bf"}})
+theme = merge_themes(
+    TOKENS, {"light": {"accent": "#0b6e5f"}, "dark": {"accent": "#5fd4bf"}}
+)
 css = style_block("fig", tokens=theme, rules={**RULES, ".accent": {"fill": "$accent"}})
 ```
 
