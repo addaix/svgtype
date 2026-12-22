@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=d45e8c67"></script>
+    <script src="_static/documentation_options.js?v=e3a6060d"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.1" />
+  <meta name="docsearch:version" content="0.0.2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -373,6 +373,51 @@
 </ul>
 <p>Used by <a class="reference external" href="https://github.com/addaix/opsward">opsward</a>’s primitive cards.</p>
 </section>
+<section id="figures">
+<h2>Figures<a class="headerlink" href="#figures" title="Link to this heading">#</a></h2>
+<p>Four small figures drawn on the two parts above. Each takes data and returns one SVG string, 360 px wide unless you say otherwise, so labels stay readable on a phone:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><img alt="A status map" src="https://raw.githubusercontent.com/addaix/svgtype/main/misc/docs/figures/status.svg" /></p></td>
+<td><p><img alt="A timeline" src="https://raw.githubusercontent.com/addaix/svgtype/main/misc/docs/figures/timeline.svg" /></p></td>
+</tr>
+<tr class="row-odd"><td><p><img alt="A bar chart" src="https://raw.githubusercontent.com/addaix/svgtype/main/misc/docs/figures/bars.svg" /></p></td>
+<td><p><img alt="A line chart" src="https://raw.githubusercontent.com/addaix/svgtype/main/misc/docs/figures/lines.svg" /></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">svgtype</span><span class="w"> </span><span class="kn">import</span> <span class="n">bar_chart</span><span class="p">,</span> <span class="n">line_chart</span><span class="p">,</span> <span class="n">status_map</span><span class="p">,</span> <span class="n">timeline</span>
+
+<span class="n">status_map</span><span class="p">(</span>
+    <span class="p">[(</span><span class="s2">"Parser"</span><span class="p">,</span> <span class="s2">"done"</span><span class="p">,</span> <span class="s2">"https://example.org/1"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Deploy"</span><span class="p">,</span> <span class="s2">"blocked"</span><span class="p">)],</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Release"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">timeline</span><span class="p">([(</span><span class="s2">"2026-03-01"</span><span class="p">,</span> <span class="s2">"2026-03-09"</span><span class="p">,</span> <span class="s2">"Build"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2026-03-10"</span><span class="p">,</span> <span class="s2">"Ship"</span><span class="p">)])</span>
+<span class="n">bar_chart</span><span class="p">([(</span><span class="s2">"north"</span><span class="p">,</span> <span class="mi">25</span><span class="p">),</span> <span class="p">(</span><span class="s2">"west"</span><span class="p">,</span> <span class="o">-</span><span class="mi">6</span><span class="p">)],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"items"</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">))</span>
+<span class="n">line_chart</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"measured"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"2026-01-01"</span><span class="p">,</span> <span class="mi">52</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2026-01-12"</span><span class="p">,</span> <span class="mi">31</span><span class="p">)],</span>
+        <span class="s2">"target"</span><span class="p">:</span> <span class="p">[(</span><span class="s2">"2026-01-01"</span><span class="p">,</span> <span class="mi">40</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2026-01-06"</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s2">"2026-01-12"</span><span class="p">,</span> <span class="mi">30</span><span class="p">)],</span>
+    <span class="p">},</span>
+    <span class="n">steps</span><span class="o">=</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span>
+    <span class="n">bands</span><span class="o">=</span><span class="p">[(</span><span class="s2">"2026-01-04"</span><span class="p">,</span> <span class="s2">"2026-01-06"</span><span class="p">,</span> <span class="s2">"holiday"</span><span class="p">)],</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><strong>Never colour alone.</strong> A state has a glyph and its word; a series has a stroke style (at most three in one chart, which is what can be told apart).</p></li>
+<li><p><strong>To scale.</strong> A timeline and a line chart share one time axis; bars start at zero; there is one value axis.</p></li>
+<li><p><strong>For readers who do not see it.</strong> The data is also written in the drawing’s <code class="docutils literal notranslate"><span class="pre">&lt;desc&gt;</span></code>.</p></li>
+<li><p><strong>No script.</strong> A link in a status map works where the SVG is inlined or opened alone; a browser does not follow links inside an <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code>.</p></li>
+</ul>
+<p>Every figure takes <code class="docutils literal notranslate"><span class="pre">title</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code> and <code class="docutils literal notranslate"><span class="pre">style_block</span></code>’s <code class="docutils literal notranslate"><span class="pre">scope</span></code>, <code class="docutils literal notranslate"><span class="pre">tokens</span></code>, <code class="docutils literal notranslate"><span class="pre">rules</span></code> and <code class="docutils literal notranslate"><span class="pre">var_prefix</span></code>. <code class="docutils literal notranslate"><span class="pre">STATES</span></code> maps a state to its token and glyph: pass <code class="docutils literal notranslate"><span class="pre">states=</span></code> to name your own. Data a figure cannot draw honestly (a value that is not a finite number, a span that ends before it starts, numbers and dates on one axis) is a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names it.</p>
+</section>
 <section id="license">
 <h2>License<a class="headerlink" href="#license" title="Link to this heading">#</a></h2>
 <p>MIT. Icons are not part of this package.</p>
@@ -382,7 +427,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-12 09:57 UTC from <a href="https://github.com/addaix/svgtype/commit/121222245e263e7cf3b60cc548461740e326fdd6">1212222</a> (main) · svgtype 0.0.1 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 05:39 UTC from <a href="https://github.com/addaix/svgtype/commit/2e4cee2e701d028e7e719f43ec7232d00635a98b">2e4cee2</a> (main) · svgtype 0.0.2 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -423,6 +468,7 @@
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-style-block">The style block</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#text">Text</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figures">Figures</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#license">License</a></li>
 </ul>
   </nav></div>

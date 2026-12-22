@@ -1,0 +1,25 @@
+svgtype.figures
+===============
+
+.. automodule:: svgtype.figures
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      When
+      FIGURE_TOKENS
+      FIGURE_RULES
+      STATES
+      DASHES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      bar_chart
+      line_chart
+      status_map
+      timeline
+   

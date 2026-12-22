@@ -53,7 +53,7 @@ character to advance in em.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### svgtype.text.fit_size(text, width, size, , face='mono', weight=700, floor=0.6, caps=False)
+### svgtype.text.fit_size(text, width, size, `*`, face='mono', weight=700, floor=0.6, caps=False)
 
 The largest size up to `size` (down to `floor` of it) at which `text` fits.
 

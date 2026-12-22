@@ -8,13 +8,17 @@
 
    .. autosummary::
    
+      bar_chart
       caps_width
       char_widths
       esc
       fit_size
+      line_chart
       merge_themes
+      status_map
       style_block
       text_width
+      timeline
       wrap
       wrap_name
       wrap_path
@@ -26,5 +30,6 @@
    :recursive:
 
    escape
+   figures
    style
    text

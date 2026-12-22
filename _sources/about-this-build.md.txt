@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-12 09:57 UTC** from commit <a href="https://github.com/addaix/svgtype/commit/121222245e263e7cf3b60cc548461740e326fdd6"><code>1212222</code></a> on branch <code>main</code>, for **svgtype 0.0.1** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-22 05:39 UTC** from commit <a href="https://github.com/addaix/svgtype/commit/2e4cee2e701d028e7e719f43ec7232d00635a98b"><code>2e4cee2</code></a> on branch <code>main</code>, for **svgtype 0.0.2** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/addaix/svgtype/commit/121222245e263e7cf3b60cc548461740e326fdd6"><code>121222245e263e7cf3b60cc548461740e326fdd6</code></a> |
+| Commit | <a href="https://github.com/addaix/svgtype/commit/2e4cee2e701d028e7e719f43ec7232d00635a98b"><code>2e4cee2e701d028e7e719f43ec7232d00635a98b</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>addaix/svgtype</code> |
-| Run | <a href="https://github.com/addaix/svgtype/actions/runs/48960369711">48960369711</a> |
+| Run | <a href="https://github.com/addaix/svgtype/actions/runs/50982641996">50982641996</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>121222245e263e7cf3b60cc548461740e326fdd6</code> (in the history of the built commit) |
+| Event commit | <code>2e4cee2e701d028e7e719f43ec7232d00635a98b</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-<code>svgtype</code> is not on PyPI.
+Latest release: <a href="https://pypi.org/project/svgtype/0.0.2/">0.0.2</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout 121222245e263e7cf3b60cc548461740e326fdd6
+git checkout 2e4cee2e701d028e7e719f43ec7232d00635a98b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
