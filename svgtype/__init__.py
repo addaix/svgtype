@@ -14,6 +14,9 @@ alone, in light and in dark, needs two things a drawing library does not give:
   from a measured per-character table, :func:`wrap`, :func:`wrap_path`,
   :func:`wrap_name`, :func:`fit_size`; and :func:`esc` for XML-safe text.
 
+And four figures drawn on both: :func:`status_map`, :func:`timeline`, :func:`bar_chart`,
+:func:`line_chart`.
+
 >>> svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="fig">{style_block("fig")}'
 ...        f'<text class="fg" x="0" y="12">{esc("a < b")}</text></svg>')
 >>> '.fig .fg{fill:var(--fg, #17181b)}' in svg and 'a &lt; b' in svg
@@ -21,6 +24,15 @@ True
 """
 
 from svgtype.escape import esc
+from svgtype.figures import (
+    FIGURE_RULES,
+    FIGURE_TOKENS,
+    STATES,
+    bar_chart,
+    line_chart,
+    status_map,
+    timeline,
+)
 from svgtype.style import MODES, RULES, TOKENS, Rules, Theme, merge_themes, style_block
 from svgtype.text import (
     CAPS_TRACK,
@@ -42,6 +54,8 @@ from svgtype.text import (
 __all__ = [
     "CAPS_TRACK",
     "CODE_EM",
+    "FIGURE_RULES",
+    "FIGURE_TOKENS",
     "FONTS",
     "MODES",
     "MONO",
@@ -50,15 +64,20 @@ __all__ = [
     "RULES",
     "Rules",
     "SANS",
+    "STATES",
     "TOKENS",
     "Theme",
+    "bar_chart",
     "caps_width",
     "char_widths",
     "esc",
     "fit_size",
+    "line_chart",
     "merge_themes",
+    "status_map",
     "style_block",
     "text_width",
+    "timeline",
     "wrap",
     "wrap_name",
     "wrap_path",

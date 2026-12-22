@@ -1,0 +1,214 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Thor Whalen
+"""The figures: well-formed and scriptless, inside their frame, no meaning by colour alone."""
+
+import re
+import xml.etree.ElementTree as ET
+from datetime import date, datetime, timedelta, timezone
+
+import pytest
+
+from svgtype import (
+    FIGURE_TOKENS,
+    STATES,
+    bar_chart,
+    line_chart,
+    status_map,
+    text_width,
+    timeline,
+)
+
+NS = "{http://www.w3.org/2000/svg}"
+HOSTILE = '</text><script>alert(1)</script>" onload="x\x07'
+
+FIGURES = {
+    "status": lambda text, **kw: status_map([(text, "done"), ("b", "blocked", "/x")], title=text, **kw),
+    "timeline": lambda text, **kw: timeline([("2026-01-01", text), ("2026-01-02", "2026-01-09", "b")], title=text, **kw),
+    "bars": lambda text, **kw: bar_chart([(text, 3), ("b", -1)], title=text, unit=text, reference=(2, text), **kw),
+    "lines": lambda text, **kw: line_chart({text: [(0, 1), (9, 2)], "b": [(0, 2), (9, 1)]}, title=text, unit=text, bands=[(8, 9, text)], **kw),
+}  # fmt: skip
+
+
+def texts(svg):
+    """(x, y, size, anchor, words) of every line of text."""
+    for t in ET.fromstring(svg).iter(f"{NS}text"):
+        words = "".join(t.itertext())
+        yield (
+            float(t.get("x")),
+            float(t.get("y")),
+            float(t.get("font-size")),
+            t.get("text-anchor"),
+            words,
+        )
+
+
+@pytest.mark.parametrize("name", FIGURES)
+@pytest.mark.parametrize("width", [200, 360, 900])
+def test_every_line_of_text_is_inside_the_frame(name, width):
+    svg = FIGURES[name](
+        "A label of many words, some of them unreasonablylongandunbroken" * 2,
+        width=width,
+    )
+    height = float(ET.fromstring(svg).get("height"))
+    for x, y, size, anchor, words in texts(svg):
+        wide = text_width(words, size)
+        left = x - {"end": wide, "middle": wide / 2}.get(anchor, 0)
+        assert left >= -1 and left + wide <= width + 1, words
+        assert size * 0.7 <= y <= height
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_hostile_text_stays_text(name):
+    root = ET.fromstring(FIGURES[name](HOSTILE))
+    tags = {e.tag.removeprefix(NS) for e in root.iter()}
+    assert "script" not in tags
+    assert not any(a.startswith("on") for e in root.iter() for a in e.attrib)
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_every_colour_is_a_token_and_every_class_has_a_rule(name):
+    svg = FIGURES[name]("a")
+    style, body = re.search(r"<style>(.*?)</style>(.*)", svg, re.S).groups()
+    assert "#" not in body
+    for cls in set(" ".join(re.findall(r'class="([^"]+)"', body)).split()):
+        assert f".fig .{cls}{{" in style, cls
+    assert '.fig:where([data-theme="dark"])' in style
+
+
+@pytest.mark.parametrize("name", FIGURES)
+def test_the_frame_options_reach_the_style(name):
+    svg = FIGURES[name]("a", scope="other", var_prefix="x-")
+    assert 'class="other"' in svg and ".other .fg{fill:var(--x-fg," in svg
+
+
+def test_a_state_is_told_by_its_glyph_and_its_word():
+    assert len({glyph for _, glyph in STATES.values()}) == len(STATES)
+    svg = status_map([(s.upper(), s) for s in STATES])
+    said = [words for *_, words in texts(svg)]
+    assert all(state in said for state in STATES)
+    assert all(token in FIGURE_TOKENS["light"] for token, _ in STATES.values())
+
+
+def test_states_of_your_own():
+    svg = status_map([("a", "shipped")], states={"shipped": ("good", "M2 2h9")})
+    assert "M2 2h9" in svg and "1 shipped" in svg
+
+
+@pytest.mark.parametrize(
+    "url", ["javascript:alert(1)", " java\nscript:x", "data:text/html,x"]
+)
+def test_a_link_that_could_run_is_refused(url):
+    with pytest.raises(ValueError, match="a link must be"):
+        status_map([("a", "done", url)])
+
+
+@pytest.mark.parametrize(
+    "url", ["https://example.org/a:b", "/x", "#part", "a/b:c", "?q=a:b"]
+)
+def test_other_links_are_kept_and_reachable(url):
+    root = ET.fromstring(status_map([("a", "done", url)]))
+    assert [a.get("href") for a in root.iter(f"{NS}a")] == [url]
+    assert root.get("role") == "group"  # an image would hide its links
+
+
+def test_a_timeline_is_to_scale():
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    svg = timeline([(start + timedelta(days=d), str(d)) for d in (0, 1, 4)])
+    a, b, c = (float(x) for x in re.findall(r'cx="([\d.]+)"', svg))
+    assert (c - a) == pytest.approx(4 * (b - a), abs=0.3)
+
+
+def test_one_instant_said_in_several_ways():
+    noon = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
+    same = [
+        noon,
+        "2026-01-01T12:00Z",
+        "2026-01-01T13:00+01:00",
+        datetime(2026, 1, 1, 12),
+    ]
+    svg = timeline([(when, "x") for when in same])
+    assert len(set(re.findall(r'cx="([\d.]+)"', svg))) == 1
+    assert "2026-01-01 12:00" in svg
+    assert "00:00" not in timeline([(date(2026, 1, 1), "x")])
+    assert "1815-06-18" in timeline([(date(1815, 6, 18), "x")])
+
+
+@pytest.mark.parametrize(
+    ("make", "says"),
+    [
+        (
+            lambda: timeline([("2026-01-02", "2026-01-01", "x")]),
+            "ends before it starts",
+        ),
+        (lambda: timeline([("soon", "x")]), "not an ISO date"),
+        (lambda: timeline([("2026-01-02", "x"), (3, "y")]), "cannot share an axis"),
+        (lambda: timeline([("x",)]), r"an event is \(when, label\)"),
+        (lambda: bar_chart([("a", float("nan"))]), "finite number"),
+        (lambda: bar_chart([("a", "3")]), "finite number"),
+        (lambda: bar_chart([("a", 3)], width=20), "at least 200"),
+        (lambda: line_chart({}), "at least one value"),
+        (lambda: line_chart({"a": [(0, None)]}), "at least one value"),
+        (lambda: line_chart({n: [(0, 1)] for n in "abcd"}), "at most 3 series"),
+        (lambda: line_chart({"a": [(0, 1)]}, steps="b"), "names no series"),
+    ],
+)
+def test_data_it_cannot_draw_is_refused_by_name(make, says):
+    with pytest.raises(ValueError, match=says):
+        make()
+
+
+def test_nothing_to_show_is_still_a_figure():
+    for svg in (status_map([]), timeline([]), bar_chart([])):
+        assert ET.fromstring(svg).find(f"{NS}desc").text
+
+
+def test_bars_start_at_zero_and_keep_their_sizes():
+    svg = bar_chart([("a", 10), ("b", 5), ("c", -5)])
+    spans = [
+        (float(x0), float(x1) + float(q))
+        for x0, x1, q in re.findall(r'd="M([\d.]+) [\d.]+H([\d.]+)q(-?[\d.]+) ', svg)
+    ]
+    assert len({x0 for x0, _ in spans}) == 1
+    a, b, c = (x1 - x0 for x0, x1 in spans)
+    assert (a, -c) == (pytest.approx(2 * b, abs=0.3), pytest.approx(b, abs=0.3))
+
+
+def drawn(svg, i=1):
+    return re.search(
+        rf'class="s-series{i}" stroke-width="2" stroke-dasharray="[^"]*" d="(M[\d.]+ [^h"]*)"',
+        svg,
+    )[1]
+
+
+def test_a_reset_target_is_a_vertical_step_and_a_gap_breaks_the_line():
+    points = {"a": [(0, 4), (5, 2), (9, 2)]}
+    assert "L" in drawn(line_chart(points)) and "V" not in drawn(line_chart(points))
+    assert "L" not in drawn(line_chart(points, steps=["a"]))
+    assert (
+        drawn(line_chart({"a": [(0, 4), (3, 3), (5, None), (7, 2), (9, 2)]})).count("M")
+        == 2
+    )
+
+
+def test_series_differ_by_stroke_and_only_several_have_a_legend():
+    svg = line_chart({n: [(0, i), (9, i + 1)] for i, n in enumerate("abc")})
+    dashes = re.findall(r'stroke-dasharray="([^"]*)"', svg)
+    assert dashes[:3] == dashes[3:] and len(set(dashes)) == 3
+    assert "h26" not in line_chart({"a": [(0, 1), (9, 2)]})
+
+
+def test_the_end_values_of_two_lines_that_meet_do_not_overlap():
+    svg = line_chart({"a": [(0, 52), (9, 31)], "b": [(0, 40), (9, 30)]})
+    ys = [
+        y
+        for _, y, _, anchor, words in texts(svg)
+        if words in ("31", "30") and anchor == "end"
+    ]
+    assert max(ys) - min(ys) >= 11
+
+
+def test_a_band_shows_and_one_outside_the_data_does_not():
+    svg = line_chart({"a": [(0, 1), (9, 2)]}, bands=[(2, 3, "in"), (20, 30, "out")])
+    assert svg.count('class="band"') == 1
+    assert "in" in [words for *_, words in texts(svg)]
+    assert "out" not in [words for *_, words in texts(svg)]
