@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "svgtype"
-version = "0.0.2"
+version = "0.0.3"
 description = "Theme and typeset self-contained SVG drawings: scoped light/dark style blocks with var(--token, #hex) colours, and text measured and wrapped in advance. Standard library only."
 readme = "README.md"
 requires-python = ">=3.10"
