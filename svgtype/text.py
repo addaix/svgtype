@@ -9,7 +9,8 @@ faces, measured in a browser, in em). The faces are system stacks (:data:`SANS`,
 :data:`MONO`), since an SVG shown as an ``<img>`` cannot load a web font.
 
 - :func:`text_width`, :func:`caps_width`: estimated widths; backticked spans count as
-  mono at :data:`CODE_EM` of the size.
+  mono at :data:`CODE_EM` of the size, an accented letter as its base letter, a Chinese,
+  Japanese or Korean character as one em, an emoji as :data:`EMOJI_EM`.
 - :func:`wrap`: greedy word wrap that avoids a one-word last line and breaks over-long
   words; :func:`wrap_path` and :func:`wrap_name` break monospace paths and identifiers
   only at their separators.
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from importlib.resources import files
 from typing import Iterable
@@ -32,6 +34,9 @@ FONTS = {"sans": SANS, "mono": MONO}
 CAPS_TRACK = 0.08  # em of letter-spacing on capitals labels
 CODE_EM = 0.92  # `code` spans inside prose are set at this fraction of the prose size
 MONO_ADVANCE = 0.602  # em advance of every character of the common monospace faces
+EMOJI_EM = 1.27  # em advance of an emoji at text sizes
+HORN = "\u031b"  # drawn beside its letter (Vietnamese), as the caron of a small d, l or t is
+_EMOJI_STYLE = re.compile(".\ufe0f")
 
 
 @lru_cache(maxsize=1)
@@ -56,11 +61,44 @@ def _table(face: str, weight: int) -> dict:
         ) from None
 
 
+def _is_mark(ch: str) -> bool:
+    """Whether ``ch`` is drawn on the letter before it, or not at all (an accent, a joiner)."""
+    return unicodedata.category(ch) in ("Mn", "Me", "Cf")
+
+
+@lru_cache(maxsize=8192)
+def _em(ch: str, face: str, weight: int) -> float:
+    """The advance of one character in em: measured, or by its kind for one the table lacks.
+
+    >>> [_em(ch, "sans", 400) for ch in ("\u0301", "図", "🚀")] == [0, 1, EMOJI_EM]
+    True
+    """
+    table = {} if face == "mono" else _table(face, weight)
+    other = MONO_ADVANCE if face == "mono" else table["M"] * 0.8
+    if ch in table:
+        return table[ch]
+    if _is_mark(ch):
+        return 0.0
+    if unicodedata.east_asian_width(ch) in ("W", "F"):
+        return EMOJI_EM if unicodedata.category(ch) == "So" else 1.0
+    base, *marks = unicodedata.normalize("NFD", ch)
+    if face == "mono" or base not in table:
+        return other
+    beside = HORN in marks or (marks and base in "dilt")
+    return table[base] + (0.13 if beside else 0.0)
+
+
 def _advance(s: str, size: float, face: str, weight: int) -> float:
-    if face == "mono":
+    if face == "mono" and s.isascii():
         return len(s) * MONO_ADVANCE * size
-    t = _table(face, weight)
-    return sum(t.get(ch, t["M"] * 0.8) for ch in s) * size
+    if face != "mono":  # an unknown face is an error, also for no text
+        table = _table(face, weight)
+        if s.isascii():
+            return sum(table.get(ch, table["M"] * 0.8) for ch in s) * size
+    # what is drawn as one character is measured as one: a letter and its accent, and a sign
+    # with the selector that makes it an emoji
+    s = _EMOJI_STYLE.sub("\U0001f600", unicodedata.normalize("NFC", s))
+    return sum(_em(ch, face, weight) for ch in s) * size
 
 
 def text_width(text: str, size: float, face: str = "sans", weight: int = 400) -> float:
@@ -87,42 +125,52 @@ def caps_width(text: str, size: float) -> float:
     return _advance(text.upper(), size, "sans", 700) + len(text) * CAPS_TRACK * size
 
 
+def _reopened(line: str) -> str:
+    """The backtick the line after ``line`` starts with: one if a code span goes on, or none."""
+    return "`" * (line.count("`") % 2)
+
+
 def _break_word(
-    word: str, width: float, size: float, face: str, weight: int
+    word: str, width: float, size: float, face: str, weight: int, tick: str = ""
 ) -> list[str]:
-    """Cut a word wider than the column into pieces that fit."""
-    pieces, cur = [], ""
+    """Cut a word wider than the column into pieces that fit. ``tick`` is a backtick if the
+    word starts inside a code span; it is measured, not returned."""
+    letters: list[str] = []  # each with its marks, which stay with it
     for ch in word:
-        if cur and text_width(cur + ch, size, face, weight) > width:
+        if letters and _is_mark(ch):
+            letters[-1] += ch
+        else:
+            letters.append(ch)
+    pieces, cur = [], ""
+    for ch in letters:
+        if cur and text_width(tick + cur + ch, size, face, weight) > width:
             pieces.append(cur)
-            cur = ch
+            tick, cur = _reopened(tick + cur), ch
         else:
             cur += ch
     return pieces + [cur]
 
 
 def _greedy(text: str, width: float, size: float, face: str, weight: int) -> list[str]:
-    lines, cur = [], ""
+    # `code` spans are kept balanced on each line: ``tick`` opens a line that starts inside one,
+    # and is there when the line is measured, so it is measured in the face it is drawn in
+    lines, cur, tick = [], "", ""
     for word in text.split():
+        inside = _reopened(tick + cur)
         for piece in (
-            _break_word(word, width, size, face, weight)
-            if text_width(word, size, face, weight) > width
+            _break_word(word, width, size, face, weight, inside)
+            if text_width(inside + word, size, face, weight) > width
             else [word]
         ):
             cand = f"{cur} {piece}" if cur else piece
-            if cur and text_width(cand, size, face, weight) > width:
-                lines.append(cur)
-                cur = piece
+            if cur and text_width(tick + cand, size, face, weight) > width:
+                lines.append(tick + cur)
+                tick, cur = _reopened(tick + cur), piece
             else:
                 cur = cand
     if cur:
-        lines.append(cur)
-    out, open_tick = [], False  # keep `code` spans balanced on each line
-    for line in lines:
-        s = ("`" if open_tick else "") + line
-        open_tick = s.count("`") % 2 == 1
-        out.append(s + ("`" if open_tick else ""))
-    return out
+        lines.append(tick + cur)
+    return [line + _reopened(line) for line in lines]
 
 
 #: Narrower measures :func:`wrap` tries, as fractions of the width, to avoid a one-word
