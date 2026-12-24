@@ -26,10 +26,18 @@ from __future__ import annotations
 import math
 import re
 from datetime import date, datetime, timedelta, timezone
+from functools import partial
 from typing import Callable, Iterable, Mapping, Optional, Sequence, Union
 
 from svgtype.escape import esc
-from svgtype.style import RULES, TOKENS, Rules, Theme, merge_themes, style_block
+from svgtype.style import (
+    RULES,
+    TOKENS,
+    Rules,
+    Theme,
+    merge_themes,
+    style_block,
+)
 from svgtype.text import CODE_EM, text_width, wrap
 
 #: A point on an axis: a number, a date, or an ISO date or time as text.
@@ -117,15 +125,27 @@ def _lines(x, top, lines, size, cls="fg", anchor="", weight=400) -> list[str]:
     ]
 
 
-def _number(value: float) -> str:
-    """A value as a person writes it.
+def _magnitude(value: float) -> int:
+    """The power of ten a number starts at: 2 for 500, -1 for 0.5."""
+    return math.floor(math.log10(abs(value)) + 1e-9)
+
+
+def _number(value: float, step: Optional[float] = None) -> str:
+    """A value as a person writes it. On a scale of a given ``step`` it keeps one decimal
+    more than the step has, so that two ticks never read the same.
 
     >>> _number(1284000.0), _number(0.12345), _number(12.5), _number(-3)
     ('1,284,000', '0.1235', '12.5', '-3')
+    >>> _number(1000.5), _number(1000.5, step=0.5), _number(1000.46, step=0.5)
+    ('1,000', '1,000.5', '1,000.46')
     """
-    if value == int(value) or abs(value) >= 1000:
+    decimals = max(0, 1 - _magnitude(step)) if step else 0
+    if value == int(value):
         return f"{value:,.0f}"
-    return f"{value:.4g}"
+    if abs(value) >= 1000:
+        text = f"{value:,.{decimals}f}"
+        return text.rstrip("0").rstrip(".") if decimals else text
+    return f"{value:.{max(4, _magnitude(value) + 1 + decimals)}g}"
 
 
 #: Instants are counted from here; Windows cannot turn an earlier one back by itself.
@@ -182,14 +202,15 @@ def _ticks(low: float, high: float, count: int = 4) -> list[float]:
     >>> _ticks(0, 97), _ticks(3, 3)
     ([0.0, 50.0, 100.0], [2.0, 3.0, 4.0])
     """
-    if low == high:
+    if high - low <= 1e-14 * max(abs(low), abs(high)):  # equal, but for rounding
         low, high = low - (abs(low) / 4 or 1), high + (abs(high) / 4 or 1)
         count = 2
     rough = (high - low) / count
-    unit = 10.0 ** math.floor(math.log10(rough))
+    power = math.floor(math.log10(rough))
+    unit = 10.0**power
     step = next(k * unit for k in (1, 2, 5, 10) if k * unit >= rough * (1 - 1e-9))
     first, last = math.floor(low / step + 1e-9), math.ceil(high / step - 1e-9)
-    return [round(i * step, 12) for i in range(first, last + 1)]
+    return [round(i * step, max(12, 1 - power)) for i in range(first, last + 1)]
 
 
 # -- the frame ----------------------------------------------------------------------------
@@ -241,6 +262,26 @@ def _link(url: str, inside: str) -> str:
 # -- the figures --------------------------------------------------------------------------
 
 
+def _with_strokes(rules: Rules, tokens: Theme, drawn: Mapping[str, str]) -> Rules:
+    """``rules``, after a stroke rule for each token of ``drawn`` (state to token) that has
+    none: what your rules say of its class still wins."""
+    colours = merge_themes(tokens)["light"]
+    added = {}
+    for state, token in drawn.items():
+        if f".s-{token}" in rules:
+            continue
+        if token in colours:
+            added[f".s-{token}"] = {"stroke": f"${token}", **_STROKED}
+            continue
+        named = re.compile(rf"(?<![\w-])s-{re.escape(token)}(?![\w-])")
+        if not any(named.search(selector) for selector in rules):
+            raise ValueError(
+                f"the state {state!r} has the token {token!r}, which has no colour; "
+                f"tokens: {', '.join(sorted(colours))}"
+            )
+    return {**added, **rules}
+
+
 def status_map(
     items: Iterable[Sequence],
     *,
@@ -255,7 +296,8 @@ def status_map(
     """Items and the state each is in: ``(label, state)`` or ``(label, state, link)``.
 
     Each row has the state's glyph, the label, and the state's word; a count of each state
-    is written on top. ``states`` maps a state to its token and glyph (:data:`STATES`).
+    is written on top. ``states`` maps a state to its token and glyph (:data:`STATES`); the
+    token is any of the theme's, and the glyph is stroked in its colour.
 
     >>> svg = status_map([("Docs", "done", "https://example.org/docs")])
     >>> '<a href="https://example.org/docs">' in svg
@@ -278,6 +320,9 @@ def status_map(
     lines = wrap(summary, width - 2 * PAD, SMALL)
     parts += _lines(PAD, y, lines, SMALL, "mut")
     y += len(lines) * SMALL * LINE + 8
+    rules = _with_strokes(
+        rules, tokens, {s: states[s][0] for s, n in counts.items() if n}
+    )
     words = max((text_width(s, SMALL) for s, n in counts.items() if n), default=0)
     words = min(words, width / 3)
     room = width - 2 * PAD - 24 - words - 10
@@ -338,7 +383,8 @@ def timeline(
             raise ValueError(f"{label!r} ends before it starts")
         kinds += found
         rows.append((ends, str(label)))
-    write = when or _axis_format(kinds, "timeline")
+    dated = _axis_format(kinds, "timeline")  # refuses a mixed axis, whoever writes it
+    write = when or dated
     rows.sort(key=lambda row: row[0][0])
     parts, y = _title(title, width)
     low = min((ends[0] for ends, _ in rows), default=0)
@@ -462,6 +508,15 @@ def bar_chart(
     )  # fmt: skip
 
 
+def _room(place: tuple, wide: float, placed: Iterable[tuple]) -> float:
+    """How far a value ``wide`` across, at ``(x, anchor, level)``, is from the ones above and
+    under it: a line's height is enough, more is no better."""
+    x, anchor, level = place
+    start = x - wide if anchor == "end" else x
+    near = [abs(level - at) for a, b, at in placed if a < start + wide and b > start]
+    return min([SMALL, *near])
+
+
 def _legend(names: Sequence[str], y: float, width: float) -> tuple[list[str], float]:
     """Each series' stroke beside its name, and where the drawing under them starts."""
     parts = []
@@ -485,7 +540,7 @@ def line_chart(
     bands: Iterable[tuple[When, When, str]] = (),
     include: Iterable[float] = (),
     when: Optional[Callable[[float], str]] = None,
-    number: Callable[[float], str] = _number,
+    number: Optional[Callable[[float], str]] = None,
     width: float = WIDTH,
     plot_height: float = 160,
     scope: str = "fig",
@@ -499,8 +554,9 @@ def line_chart(
     line. The series named in ``steps`` hold each value until the next one (a target that
     is reset: the change is a vertical step). ``bands`` are ``(start, end, label)``: shaded
     intervals. ``include`` names values the scale must reach whatever the data, such as ``0``
-    for a share, so a small change does not fill the chart. Each series has a stroke style
-    of its own, shown beside its name.
+    for a share, so a small change does not fill the chart. ``number`` writes a value, on the
+    scale and at a line's ends; without it, as many decimals as the scale needs. Each series
+    has a stroke style of its own, shown beside its name.
 
     >>> svg = line_chart(
     ...     {"measured": [("2026-01-01", 5), ("2026-01-09", 3)],
@@ -538,7 +594,8 @@ def line_chart(
             raise ValueError(f"the band {label!r} ends before it starts")
         kinds += [k1, k2]
         shaded.append((a, b, str(label)))
-    write = when or _axis_format(kinds, "line_chart")
+    dated = _axis_format(kinds, "line_chart")  # refuses a mixed axis, whoever writes it
+    write = when or dated
     values = [v for run in runs.values() for _, v in run if v is not None]
     if not values:
         raise ValueError("line_chart needs at least one value")
@@ -554,6 +611,7 @@ def line_chart(
         parts += more
     reach = values + [_finite(v, "a value of include") for v in include]
     ticks = _ticks(min(reach), max(reach))
+    number = number or partial(_number, step=ticks[1] - ticks[0])
     left = PAD + max(text_width(number(t), SMALL) for t in ticks) + 8
     right = width - PAD
     xs = [x for run in runs.values() for x, _ in run]
@@ -604,7 +662,9 @@ def line_chart(
         )  # fmt: skip
 
     said = []
-    tips: dict[str, list[tuple[float, float, int]]] = {"start": [], "end": []}
+    tips: dict[str, list[tuple[float, float, int]]] = {
+        "start": [], "end": [], "lone": [],
+    }  # fmt: skip
     for i, (name, run) in enumerate(runs.items()):
         path, last = [], None
         for x, v in run:
@@ -634,20 +694,42 @@ def line_chart(
             f"{name}: {number(first[1])} at {write(first[0])}"
             + (f", {number(end[1])} at {write(end[0])}" if len(known) > 1 else "")
         )
-        tips["start"].append((x_at(first[0]), first[1], i))
         if len(known) > 1:
+            tips["start"].append((x_at(first[0]), first[1], i))
             tips["end"].append((x_at(end[0]), end[1], i))
+        else:
+            tips["lone"].append((x_at(first[0]), first[1], i))
     # the highest line's value above its end, the lowest's under it; one between them is
-    # left to the scale, where it would sit on another
+    # left to the scale, where it would sit on another. A lone point has no line to read it
+    # by: its value is always written, above or under it, where the others leave most room
     foot = 0.0  # how far a value reaches under the plot
+    placed: list[tuple[float, float, float]] = []
     for side, found in tips.items():
         found.sort(key=lambda tip: -tip[1])
-        for tip in dict.fromkeys((found[0], found[-1])) if found else ():
+        shown = found if side == "lone" else [*found[:1], *found[1:][-1:]]
+        for tip in shown:
             x, v, _ = tip
-            above = tip == found[0]
             word = number(v)
-            anchor = "start" if side == "start" else "end"
-            level = y_at(v) - 8 if above else y_at(v) + 16
+            wide = text_width(word, SMALL, weight=600)
+            above, under = y_at(v) - 8, y_at(v) + 16
+            # each place: its two sides, its level, and how it is written
+            to_right = (min(x, right - wide), "start")
+            to_left = (min(max(x, left + wide), right), "end")
+            if side == "lone":
+                # or beside the values there, the nearest first
+                beside = [
+                    (b + 4, "start") for _, b, _ in placed if b + 4 + wide <= right
+                ]
+                beside += [(a - 4, "end") for a, _, _ in placed if a - 4 - wide >= left]
+                beside.sort(key=lambda at: abs(at[0] - x))
+                sides = [to_right if x + wide <= right else to_left, to_left, *beside]
+                places = [(*at, level) for at in sides for level in (above, under)]
+            else:
+                at = to_right if side == "start" else to_left
+                places = [(*at, above if tip == found[0] else under)]
+            x, anchor, level = max(places, key=lambda p: _room(p, wide, placed))
+            start = x - wide if anchor == "end" else x
+            placed.append((start, start + wide, level))
             foot = max(foot, level + 4 - bottom)
             parts.append(_text(x, level, word, SMALL, "fg tnum rim", anchor, 600))
     ends = [write(x_low)] + ([write(x_high)] if x_high > x_low else [])
