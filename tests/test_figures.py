@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 
 from svgtype import (
+    FIGURE_RULES,
     FIGURE_TOKENS,
     STATES,
     bar_chart,
@@ -224,3 +225,117 @@ def test_include_widens_the_scale_and_changes_nothing_else():
 def test_include_refuses_what_is_not_a_number():
     with pytest.raises(ValueError, match="include"):
         line_chart({"a": [(0, 1)]}, include=[float("nan")])
+
+
+# -- the scale, the kinds of an axis, a lone point, a state's colour ----------------------
+
+
+def _scale(svg):
+    """The words of the value scale, top to bottom as drawn."""
+    return [
+        "".join(t.itertext())
+        for t in ET.fromstring(svg).iter(f"{NS}text")
+        if t.get("class") == "mut tnum"
+    ]
+
+
+def _tips(svg):
+    """(left, right, words) of every value written on a line's end."""
+    for t in ET.fromstring(svg).iter(f"{NS}text"):
+        if t.get("class") == "fg tnum rim":
+            words = "".join(t.itertext())
+            x, wide = float(t.get("x")), text_width(words, 11, weight=600)
+            left = x - wide if t.get("text-anchor") == "end" else x
+            yield left, left + wide, words
+
+
+@pytest.mark.parametrize(
+    "values, scale",
+    [
+        ((1000, 1002), ["1,000", "1,000.5", "1,001", "1,001.5", "1,002"]),
+        ((999.01, 999.04), ["999.01", "999.02", "999.03", "999.04"]),
+        ((-1002, -1000), ["-1,002", "-1,001.5", "-1,001", "-1,000.5", "-1,000"]),
+        ((0, 2), ["0", "0.5", "1", "1.5", "2"]),
+        ((0, 2_000_000), ["0", "500,000", "1,000,000", "1,500,000", "2,000,000"]),
+        ((1e-14, 3e-14), ["1e-14", "1.5e-14", "2e-14", "2.5e-14", "3e-14"]),
+    ],
+)
+def test_the_scale_says_each_of_its_values(values, scale):
+    assert _scale(line_chart({"a": list(enumerate(values))})) == scale
+
+
+def test_a_value_is_written_as_finely_as_its_scale_is_read():
+    svg = line_chart({"a": [(0, 1000.4), (1, 1001.46)]})
+    assert [words for *_, words in _tips(svg)] == ["1,000.4", "1,001.46"]
+    assert "a: 1,000.4 at 0, 1,001.46 at 1" in svg
+    # a coarse scale asks for no decimals, and a value under 1000 keeps its four digits
+    assert [w for *_, w in _tips(line_chart({"a": [(0, 99999.6), (1, 12.3456)]}))] == [
+        "100,000",
+        "12.35",
+    ]
+
+
+def test_a_formatter_of_your_own_writes_the_scale_and_the_values():
+    svg = line_chart({"a": [(0, 1000), (1, 1002)]}, number=lambda v: f"<{v:.1f}>")
+    assert _scale(svg)[1] == "<1000.5>"
+    assert [w for *_, w in _tips(svg)] == ["<1000.0>", "<1002.0>"]
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda **kw: timeline([(3, "a"), ("2026-01-01", "b")], **kw),
+        lambda **kw: timeline([(3, "2026-01-01", "a")], **kw),
+        lambda **kw: line_chart({"a": [(3, 1)], "b": [(date(2026, 1, 1), 2)]}, **kw),
+        lambda **kw: line_chart(
+            {"a": [("2026-01-01", 1), ("2026-01-02", 2)]}, bands=[(3, 4, "b")], **kw
+        ),
+    ],
+)
+@pytest.mark.parametrize("when", [None, str])
+def test_numbers_and_dates_share_no_axis_whoever_writes_it(make, when):
+    with pytest.raises(ValueError, match="numbers and dates cannot share an axis"):
+        make(when=when)
+
+
+@pytest.mark.parametrize("at", [0, 5, 9, 10])
+@pytest.mark.parametrize("value", [7, 1234567])
+def test_the_value_of_a_lone_point_stays_in_the_drawing(at, value):
+    svg = line_chart({"seen": [(0, 1000000), (10, 1200000)], "next": [(at, value)]})
+    plot_right = 360 - 12
+    for left, right, words in _tips(svg):
+        assert 0 <= left and right <= plot_right + 0.1, words
+
+
+def test_a_lone_point_beside_a_lines_end_does_not_cover_its_value():
+    svg = line_chart({"seen": [(0, 100), (10, 1204)], "next": [(10, 1210)]})
+    at_right = [
+        float(t.get("y"))
+        for t in ET.fromstring(svg).iter(f"{NS}text")
+        if t.get("class") == "fg tnum rim" and "".join(t.itertext()) in ("1,204", "1,210")
+    ]
+    assert len(at_right) == 2 and abs(at_right[0] - at_right[1]) >= 11
+
+
+@pytest.mark.parametrize("token", ["mut", "fg", "border"])
+def test_a_state_is_drawn_in_whichever_token_it_names(token):
+    svg = status_map(
+        [("a", "paused"), ("b", "done")],
+        states={"paused": (token, "M5 3v10M11 3v10"), "done": STATES["done"]},
+    )
+    light, dark = (FIGURE_TOKENS[mode][token] for mode in ("light", "dark"))
+    for colour in (light, dark):
+        assert re.search(
+            rf"\.s-{token}\{{stroke:var\(--{token}, {colour}\);fill:none", svg
+        )
+
+
+def test_a_state_with_a_token_nobody_has_is_refused_by_name():
+    states = {"paused": ("purple", "M5 3v10"), "done": STATES["done"]}
+    with pytest.raises(ValueError, match="'paused'.*'purple'.*tokens: .*good"):
+        status_map([("a", "paused")], states=states)
+    status_map([("a", "done")], states=states)  # not drawn, so not asked for
+    # a rule of your own is enough, alone or in a list
+    for selector in (".s-purple", ".s-purple, .other"):
+        rules = {**FIGURE_RULES, selector: {"stroke": "#808"}}
+        assert "stroke:#808" in status_map([("a", "paused")], states=states, rules=rules)
