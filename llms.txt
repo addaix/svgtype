@@ -11,7 +11,7 @@
 - [svgtype.figures](_autosummary/svgtype.figures.html.md): Small figures on the shared style block: a status map, a timeline, a bar chart, a line chart.
 - [svgtype.style](_autosummary/svgtype.style.html.md): Scoped, themable &lt;style&gt; blocks for self-contained SVG drawings.
 - [svgtype.text](_autosummary/svgtype.text.html.md): Measure and wrap text for SVG, which neither measures nor wraps it.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 13:12 UTC from commit df46fd4 on branch main, for svgtype...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 19:21 UTC from commit 1338513 on branch main, for svgtype...
 
 ## Optional
 
