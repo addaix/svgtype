@@ -428,6 +428,9 @@ def _covered(svg):
         {"a": [(0, 0), (10, 62)], "b": [(0, 100), (10, 55)], "next": [(10, 58)]},
         {"a": [(5, 1)], "b": [(5, 1.1)], "c": [(5, 1.05)]},
         {"a": [(0, 5), (10, 5)], "b": [(0, 5.1)], "c": [(10, 5.1)]},
+        # lone points one by one: each keeps clear of the lone ones before it
+        {"a": [(10, 50)], "b": [(10, 50.2)], "c": [(0, 0), (10, 100)]},
+        {"a": [(5, 7)], "b": [(5, 7)], "c": [(5, 7)]},
     ],
 )
 def test_no_value_is_written_over_another(series):
