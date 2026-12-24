@@ -1,4 +1,4 @@
-> built 2026-12-22 05:39 UTC from 2e4cee2 (main) · svgtype 0.0.2. Details: build_info.json
+> built 2026-12-24 13:12 UTC from df46fd4 (main) · svgtype 0.0.3. Details: build_info.json
 
 # index.html.md
 
@@ -217,14 +217,16 @@ True
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### svgtype.line_chart(series, \*, title='', unit='', steps=(), bands=(), when=None, number=<function \_number>, width=360, plot_height=160, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
+### svgtype.line_chart(series, \*, title='', unit='', steps=(), bands=(), include=(), when=None, number=<function \_number>, width=360, plot_height=160, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
 
 One to three series on one scale: `{name: [(x, value), ...]}`.
 
 `x` is a number or a time, as in [`timeline()`](_autosummary/svgtype.html.md#svgtype.timeline). A value of `None` breaks the
 line. The series named in `steps` hold each value until the next one (a target that
 is reset: the change is a vertical step). `bands` are `(start, end, label)`: shaded
-intervals. Each series has a stroke style of its own, shown beside its name.
+intervals. `include` names values the scale must reach whatever the data, such as `0`
+for a share, so a small change does not fill the chart. Each series has a stroke style
+of its own, shown beside its name.
 
 ```pycon
 >>> svg = line_chart(
@@ -495,14 +497,16 @@ a dashed line across the bars. `number` writes a value.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### svgtype.figures.line_chart(series, \*, title='', unit='', steps=(), bands=(), when=None, number=<function \_number>, width=360, plot_height=160, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
+### svgtype.figures.line_chart(series, \*, title='', unit='', steps=(), bands=(), include=(), when=None, number=<function \_number>, width=360, plot_height=160, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
 
 One to three series on one scale: `{name: [(x, value), ...]}`.
 
 `x` is a number or a time, as in [`timeline()`](_autosummary/svgtype.figures.html.md#svgtype.figures.timeline). A value of `None` breaks the
 line. The series named in `steps` hold each value until the next one (a target that
 is reset: the change is a vertical step). `bands` are `(start, end, label)`: shaded
-intervals. Each series has a stroke style of its own, shown beside its name.
+intervals. `include` names values the scale must reach whatever the data, such as `0`
+for a share, so a small change does not fill the chart. Each series has a stroke style
+of its own, shown beside its name.
 
 ```pycon
 >>> svg = line_chart(
@@ -802,7 +806,7 @@ Wrap a monospace path list, breaking only after `/` or a space.
 
 # About this build
 
-This documentation was built on **2026-12-22 05:39 UTC** from commit 2e4cee2 on branch main, for **svgtype 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-24 13:12 UTC** from commit df46fd4 on branch main, for **svgtype 0.0.3** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -811,7 +815,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2e4cee2e701d028e7e719f43ec7232d00635a98b |
+| Commit              | df46fd40c61a423cccaf8d197267a4617ecc8851 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -822,15 +826,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/svgtype                                                                |
-| Run          | 50982641996                                                                   |
+| Run          | 51591918928                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2e4cee2e701d028e7e719f43ec7232d00635a98b (in the history of the built commit) |
+| Event commit | df46fd40c61a423cccaf8d197267a4617ecc8851 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -849,14 +853,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout 2e4cee2e701d028e7e719f43ec7232d00635a98b
-pip install "epythet==0.2.26"
+git checkout df46fd40c61a423cccaf8d197267a4617ecc8851
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

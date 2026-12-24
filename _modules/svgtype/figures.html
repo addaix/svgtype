@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e3a6060d"></script>
+    <script src="../../_static/documentation_options.js?v=47de8214"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.2" />
+  <meta name="docsearch:version" content="0.0.3" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1194,6 +1194,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">steps</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">bands</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">When</span><span class="p">,</span> <span class="n">When</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(),</span>
+    <span class="n">include</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(),</span>
     <span class="n">when</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">number</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_number</span><span class="p">,</span>
     <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">WIDTH</span><span class="p">,</span>
@@ -1208,7 +1209,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``x`` is a number or a time, as in :func:`timeline`. A value of ``None`` breaks the</span>
 <span class="sd">    line. The series named in ``steps`` hold each value until the next one (a target that</span>
 <span class="sd">    is reset: the change is a vertical step). ``bands`` are ``(start, end, label)``: shaded</span>
-<span class="sd">    intervals. Each series has a stroke style of its own, shown beside its name.</span>
+<span class="sd">    intervals. ``include`` names values the scale must reach whatever the data, such as ``0``</span>
+<span class="sd">    for a share, so a small change does not fill the chart. Each series has a stroke style</span>
+<span class="sd">    of its own, shown beside its name.</span>
 
 <span class="sd">    &gt;&gt;&gt; svg = line_chart(</span>
 <span class="sd">    ...     {"measured": [("2026-01-01", 5), ("2026-01-09", 3)],</span>
@@ -1260,7 +1263,8 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="n">more</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_legend</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>
         <span class="n">parts</span> <span class="o">+=</span> <span class="n">more</span>
-    <span class="n">ticks</span> <span class="o">=</span> <span class="n">_ticks</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="n">reach</span> <span class="o">=</span> <span class="n">values</span> <span class="o">+</span> <span class="p">[</span><span class="n">_finite</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="s2">"a value of include"</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">include</span><span class="p">]</span>
+    <span class="n">ticks</span> <span class="o">=</span> <span class="n">_ticks</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">reach</span><span class="p">),</span> <span class="nb">max</span><span class="p">(</span><span class="n">reach</span><span class="p">))</span>
     <span class="n">left</span> <span class="o">=</span> <span class="n">PAD</span> <span class="o">+</span> <span class="nb">max</span><span class="p">(</span><span class="n">text_width</span><span class="p">(</span><span class="n">number</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">SMALL</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ticks</span><span class="p">)</span> <span class="o">+</span> <span class="mi">8</span>
     <span class="n">right</span> <span class="o">=</span> <span class="n">width</span> <span class="o">-</span> <span class="n">PAD</span>
     <span class="n">xs</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">run</span><span class="p">]</span>

@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-22 05:39 UTC** from commit 2e4cee2 on branch main, for **svgtype 0.0.2** (from pyproject.toml).
+This documentation was built on **2026-12-24 13:12 UTC** from commit df46fd4 on branch main, for **svgtype 0.0.3** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2e4cee2e701d028e7e719f43ec7232d00635a98b |
+| Commit              | df46fd40c61a423cccaf8d197267a4617ecc8851 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +20,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/svgtype                                                                |
-| Run          | 50982641996                                                                   |
+| Run          | 51591918928                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2e4cee2e701d028e7e719f43ec7232d00635a98b (in the history of the built commit) |
+| Event commit | df46fd40c61a423cccaf8d197267a4617ecc8851 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +47,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.2, the same as the documented version.
+Latest release: 0.0.3, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout 2e4cee2e701d028e7e719f43ec7232d00635a98b
-pip install "epythet==0.2.26"
+git checkout df46fd40c61a423cccaf8d197267a4617ecc8851
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
