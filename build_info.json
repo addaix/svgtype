@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T19:32:07Z",
+  "built_at": "2026-12-24T19:35:09Z",
   "package": {
     "name": "svgtype",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "svgtype",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "15208a8cc6747c33e04e708679564f3f4ff289ef",
-    "short_commit": "15208a8",
+    "commit": "bf5e719b228d04990e09b21f0f53c1c31e780d21",
+    "short_commit": "bf5e719",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/addaix/svgtype",
-    "commit_url": "https://github.com/addaix/svgtype/commit/15208a8cc6747c33e04e708679564f3f4ff289ef",
+    "commit_url": "https://github.com/addaix/svgtype/commit/bf5e719b228d04990e09b21f0f53c1c31e780d21",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "addaix/svgtype",
-    "sha": "15208a8cc6747c33e04e708679564f3f4ff289ef",
+    "sha": "bf5e719b228d04990e09b21f0f53c1c31e780d21",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51653281986",
-    "run_url": "https://github.com/addaix/svgtype/actions/runs/51653281986",
+    "run_id": "51653743276",
+    "run_url": "https://github.com/addaix/svgtype/actions/runs/51653743276",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.5",
-    "relation": "same",
+    "latest": "0.0.7",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/addaix/svgtype && cd svgtype\ngit checkout 15208a8cc6747c33e04e708679564f3f4ff289ef\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/addaix/svgtype && cd svgtype\ngit checkout bf5e719b228d04990e09b21f0f53c1c31e780d21\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install svgtype` gives newer code than these docs describe."
+    ]
   }
 }
