@@ -212,10 +212,7 @@ def _split_selectors(selector: str) -> list[str]:
 
 def _scoped(scope_prefix: str, selector: str) -> str:
     """``.fg, .mut`` under ``.s `` is ``.s .fg,.s .mut``: each part of a list scoped."""
-    parts = _split_selectors(selector)
-    if not parts:
-        raise ValueError(f"an empty selector: {selector!r}")
-    return ",".join(f"{scope_prefix}{part}" for part in parts)
+    return ",".join(f"{scope_prefix}{part}" for part in _split_selectors(selector))
 
 
 def _token_of(value: object) -> Optional[str]:

@@ -265,3 +265,9 @@ def test_every_rule_of_a_valid_block_is_inside_the_scope():
     for head in heads:
         for part in head.split(","):
             assert part.startswith(".s") or part.startswith("@media") or part.startswith(" .s"), part
+
+
+@pytest.mark.parametrize("selector", ["", "  ", ",", ".a,", ".a, ,.b"])
+def test_an_empty_selector_is_refused(selector):
+    with pytest.raises(ValueError, match="every part must select"):
+        style_block("s", tokens=THEME, rules={selector: {"fill": "$ink"}})
