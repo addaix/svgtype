@@ -499,7 +499,8 @@ def line_chart(
     line. The series named in ``steps`` hold each value until the next one (a target that
     is reset: the change is a vertical step). ``bands`` are ``(start, end, label)``: shaded
     intervals. ``include`` names values the scale must reach whatever the data, such as ``0``
-    for a share, so a small change does not fill the chart. Each series has a stroke style of its own, shown beside its name.
+    for a share, so a small change does not fill the chart. Each series has a stroke style
+    of its own, shown beside its name.
 
     >>> svg = line_chart(
     ...     {"measured": [("2026-01-01", 5), ("2026-01-09", 3)],
