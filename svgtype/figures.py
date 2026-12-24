@@ -483,6 +483,7 @@ def line_chart(
     unit: str = "",
     steps: Iterable[str] = (),
     bands: Iterable[tuple[When, When, str]] = (),
+    include: Iterable[float] = (),
     when: Optional[Callable[[float], str]] = None,
     number: Callable[[float], str] = _number,
     width: float = WIDTH,
@@ -497,7 +498,8 @@ def line_chart(
     ``x`` is a number or a time, as in :func:`timeline`. A value of ``None`` breaks the
     line. The series named in ``steps`` hold each value until the next one (a target that
     is reset: the change is a vertical step). ``bands`` are ``(start, end, label)``: shaded
-    intervals. Each series has a stroke style of its own, shown beside its name.
+    intervals. ``include`` names values the scale must reach whatever the data, such as ``0``
+    for a share, so a small change does not fill the chart. Each series has a stroke style of its own, shown beside its name.
 
     >>> svg = line_chart(
     ...     {"measured": [("2026-01-01", 5), ("2026-01-09", 3)],
@@ -549,7 +551,8 @@ def line_chart(
     if len(names) > 1:
         more, y = _legend(names, y, width)
         parts += more
-    ticks = _ticks(min(values), max(values))
+    reach = values + [_finite(v, "a value of include") for v in include]
+    ticks = _ticks(min(reach), max(reach))
     left = PAD + max(text_width(number(t), SMALL) for t in ticks) + 8
     right = width - PAD
     xs = [x for run in runs.values() for x, _ in run]
