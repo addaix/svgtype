@@ -49,7 +49,7 @@ Three limits: renderers without `:where()` or media queries (some older SVG libr
 
 SVG neither measures nor wraps text, and an `<img>` cannot load a web font, so the faces are system stacks (`SANS`, `MONO`) and widths come from a per-character table measured in a browser (the widest of the common system faces):
 
-- `text_width(text, size, face="sans", weight=400)`; backticked spans count as monospace at `CODE_EM` of the size. Faces: `sans`, `serif`, `mono`, and `sans-i` / `serif-i` for italic.
+- `text_width(text, size, face="sans", weight=400)`; backticked spans count as monospace at `CODE_EM` of the size, an accented letter as its base letter, a Chinese, Japanese or Korean character as one em. Faces: `sans`, `serif`, `mono`, and `sans-i` / `serif-i` for italic.
 - `wrap(text, width, size)`: greedy word wrap that avoids a one-word last line when a slightly narrower measure can, and breaks words wider than the column.
 - `wrap_path` and `wrap_name`: monospace paths and identifiers, broken only at `/`, `_`, `-`, `.`.
 - `fit_size(text, width, size)`: the largest size, down to a floor, at which the text fits; `caps=True` measures a tracked capitals label (`caps_width`).
