@@ -1,4 +1,4 @@
-> built 2026-12-24 19:21 UTC from 1338513 (main) · svgtype 0.0.4. Details: build_info.json
+> built 2026-12-24 19:32 UTC from 15208a8 (main) · svgtype 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -53,7 +53,7 @@ Three limits: renderers without `:where()` or media queries (some older SVG libr
 
 SVG neither measures nor wraps text, and an `<img>` cannot load a web font, so the faces are system stacks (`SANS`, `MONO`) and widths come from a per-character table measured in a browser (the widest of the common system faces):
 
-- `text_width(text, size, face="sans", weight=400)`; backticked spans count as monospace at `CODE_EM` of the size. Faces: `sans`, `serif`, `mono`, and `sans-i` / `serif-i` for italic.
+- `text_width(text, size, face="sans", weight=400)`; backticked spans count as monospace at `CODE_EM` of the size, an accented letter as its base letter, a Chinese, Japanese or Korean character as one em, an emoji as 1.27 em. Faces: `sans`, `serif`, `mono`, and `sans-i` / `serif-i` for italic.
 - `wrap(text, width, size)`: greedy word wrap that avoids a one-word last line when a slightly narrower measure can, and breaks words wider than the column.
 - `wrap_path` and `wrap_name`: monospace paths and identifiers, broken only at `/`, `_`, `-`, `.`.
 - `fit_size(text, width, size)`: the largest size, down to a floor, at which the text fits; `caps=True` measures a tracked capitals label (`caps_width`).
@@ -688,7 +688,8 @@ faces, measured in a browser, in em). The faces are system stacks (`SANS`,
 `MONO`), since an SVG shown as an `<img>` cannot load a web font.
 
 - [`text_width()`](_autosummary/svgtype.text.html.md#svgtype.text.text_width), [`caps_width()`](_autosummary/svgtype.text.html.md#svgtype.text.caps_width): estimated widths; backticked spans count as
-  mono at `CODE_EM` of the size.
+  mono at `CODE_EM` of the size, an accented letter as its base letter, a Chinese,
+  Japanese or Korean character as one em, an emoji as `EMOJI_EM`.
 - [`wrap()`](_autosummary/svgtype.text.html.md#svgtype.text.wrap): greedy word wrap that avoids a one-word last line and breaks over-long
   words; [`wrap_path()`](_autosummary/svgtype.text.html.md#svgtype.text.wrap_path) and [`wrap_name()`](_autosummary/svgtype.text.html.md#svgtype.text.wrap_name) break monospace paths and identifiers
   only at their separators.
@@ -806,18 +807,16 @@ Wrap a monospace path list, breaking only after `/` or a space.
 
 # About this build
 
-This documentation was built on **2026-12-24 19:21 UTC** from commit 1338513 on branch main, for **svgtype 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-24 19:32 UTC** from commit 15208a8 on branch main, for **svgtype 0.0.5** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install svgtype` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 133851356b6731edc926dba83827a558da43c970 |
+| Commit              | 15208a8cc6747c33e04e708679564f3f4ff289ef |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -828,9 +827,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/svgtype                                                                |
-| Run          | 51651708714                                                                   |
+| Run          | 51653281986                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 133851356b6731edc926dba83827a558da43c970 (in the history of the built commit) |
+| Event commit | 15208a8cc6747c33e04e708679564f3f4ff289ef (in the history of the built commit) |
 
 ## Tools
 
@@ -855,13 +854,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.5, newer than the documented version (0.0.4).
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout 133851356b6731edc926dba83827a558da43c970
+git checkout 15208a8cc6747c33e04e708679564f3f4ff289ef
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

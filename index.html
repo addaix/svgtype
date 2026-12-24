@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="_static/documentation_options.js?v=282f96c0"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -365,7 +365,7 @@
 <h2>Text<a class="headerlink" href="#text" title="Link to this heading">#</a></h2>
 <p>SVG neither measures nor wraps text, and an <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code> cannot load a web font, so the faces are system stacks (<code class="docutils literal notranslate"><span class="pre">SANS</span></code>, <code class="docutils literal notranslate"><span class="pre">MONO</span></code>) and widths come from a per-character table measured in a browser (the widest of the common system faces):</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">text_width(text,</span> <span class="pre">size,</span> <span class="pre">face=&quot;sans&quot;,</span> <span class="pre">weight=400)</span></code>; backticked spans count as monospace at <code class="docutils literal notranslate"><span class="pre">CODE_EM</span></code> of the size. Faces: <code class="docutils literal notranslate"><span class="pre">sans</span></code>, <code class="docutils literal notranslate"><span class="pre">serif</span></code>, <code class="docutils literal notranslate"><span class="pre">mono</span></code>, and <code class="docutils literal notranslate"><span class="pre">sans-i</span></code> / <code class="docutils literal notranslate"><span class="pre">serif-i</span></code> for italic.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">text_width(text,</span> <span class="pre">size,</span> <span class="pre">face=&quot;sans&quot;,</span> <span class="pre">weight=400)</span></code>; backticked spans count as monospace at <code class="docutils literal notranslate"><span class="pre">CODE_EM</span></code> of the size, an accented letter as its base letter, a Chinese, Japanese or Korean character as one em, an emoji as 1.27 em. Faces: <code class="docutils literal notranslate"><span class="pre">sans</span></code>, <code class="docutils literal notranslate"><span class="pre">serif</span></code>, <code class="docutils literal notranslate"><span class="pre">mono</span></code>, and <code class="docutils literal notranslate"><span class="pre">sans-i</span></code> / <code class="docutils literal notranslate"><span class="pre">serif-i</span></code> for italic.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wrap(text,</span> <span class="pre">width,</span> <span class="pre">size)</span></code>: greedy word wrap that avoids a one-word last line when a slightly narrower measure can, and breaks words wider than the column.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">wrap_path</span></code> and <code class="docutils literal notranslate"><span class="pre">wrap_name</span></code>: monospace paths and identifiers, broken only at <code class="docutils literal notranslate"><span class="pre">/</span></code>, <code class="docutils literal notranslate"><span class="pre">_</span></code>, <code class="docutils literal notranslate"><span class="pre">-</span></code>, <code class="docutils literal notranslate"><span class="pre">.</span></code>.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">fit_size(text,</span> <span class="pre">width,</span> <span class="pre">size)</span></code>: the largest size, down to a floor, at which the text fits; <code class="docutils literal notranslate"><span class="pre">caps=True</span></code> measures a tracked capitals label (<code class="docutils literal notranslate"><span class="pre">caps_width</span></code>).</p></li>
@@ -427,7 +427,7 @@
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 19:21 UTC from <a href="https://github.com/addaix/svgtype/commit/133851356b6731edc926dba83827a558da43c970">1338513</a> (main) · svgtype 0.0.4 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 19:32 UTC from <a href="https://github.com/addaix/svgtype/commit/15208a8cc6747c33e04e708679564f3f4ff289ef">15208a8</a> (main) · svgtype 0.0.5 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               

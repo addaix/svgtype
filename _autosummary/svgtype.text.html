@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -384,7 +384,8 @@ faces, measured in a browser, in em). The faces are system stacks (<code class="
 <code class="xref py py-data docutils literal notranslate"><span class="pre">MONO</span></code>), since an SVG shown as an <code class="docutils literal notranslate"><span class="pre">&lt;img&gt;</span></code> cannot load a web font.</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#svgtype.text.text_width" title="svgtype.text.text_width"><code class="xref py py-func docutils literal notranslate"><span class="pre">text_width()</span></code></a>, <a class="reference internal" href="#svgtype.text.caps_width" title="svgtype.text.caps_width"><code class="xref py py-func docutils literal notranslate"><span class="pre">caps_width()</span></code></a>: estimated widths; backticked spans count as
-mono at <code class="xref py py-data docutils literal notranslate"><span class="pre">CODE_EM</span></code> of the size.</p></li>
+mono at <code class="xref py py-data docutils literal notranslate"><span class="pre">CODE_EM</span></code> of the size, an accented letter as its base letter, a Chinese,
+Japanese or Korean character as one em, an emoji as <code class="xref py py-data docutils literal notranslate"><span class="pre">EMOJI_EM</span></code>.</p></li>
 <li><p><a class="reference internal" href="#svgtype.text.wrap" title="svgtype.text.wrap"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap()</span></code></a>: greedy word wrap that avoids a one-word last line and breaks over-long
 words; <a class="reference internal" href="#svgtype.text.wrap_path" title="svgtype.text.wrap_path"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap_path()</span></code></a> and <a class="reference internal" href="#svgtype.text.wrap_name" title="svgtype.text.wrap_name"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap_name()</span></code></a> break monospace paths and identifiers
 only at their separators.</p></li>

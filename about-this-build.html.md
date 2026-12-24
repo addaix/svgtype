@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-24 19:21 UTC** from commit 1338513 on branch main, for **svgtype 0.0.4** (from pyproject.toml).
+This documentation was built on **2026-12-24 19:32 UTC** from commit 15208a8 on branch main, for **svgtype 0.0.5** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.4) is behind the latest release on PyPI (0.0.5): `pip install svgtype` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 133851356b6731edc926dba83827a558da43c970 |
+| Commit              | 15208a8cc6747c33e04e708679564f3f4ff289ef |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/svgtype                                                                |
-| Run          | 51651708714                                                                   |
+| Run          | 51653281986                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 133851356b6731edc926dba83827a558da43c970 (in the history of the built commit) |
+| Event commit | 15208a8cc6747c33e04e708679564f3f4ff289ef (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.5, newer than the documented version (0.0.4).
+Latest release: 0.0.5, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout 133851356b6731edc926dba83827a558da43c970
+git checkout 15208a8cc6747c33e04e708679564f3f4ff289ef
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

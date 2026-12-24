@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=8c5712d9"></script>
+    <script src="../../_static/documentation_options.js?v=282f96c0"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.4" />
+  <meta name="docsearch:version" content="0.0.5" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -709,7 +709,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">:data:`MONO`), since an SVG shown as an ``&lt;img&gt;`` cannot load a web font.</span>
 
 <span class="sd">- :func:`text_width`, :func:`caps_width`: estimated widths; backticked spans count as</span>
-<span class="sd">  mono at :data:`CODE_EM` of the size.</span>
+<span class="sd">  mono at :data:`CODE_EM` of the size, an accented letter as its base letter, a Chinese,</span>
+<span class="sd">  Japanese or Korean character as one em, an emoji as :data:`EMOJI_EM`.</span>
 <span class="sd">- :func:`wrap`: greedy word wrap that avoids a one-word last line and breaks over-long</span>
 <span class="sd">  words; :func:`wrap_path` and :func:`wrap_name` break monospace paths and identifiers</span>
 <span class="sd">  only at their separators.</span>
@@ -720,6 +721,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">unicodedata</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.resources</span><span class="w"> </span><span class="kn">import</span> <span class="n">files</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
@@ -732,6 +734,9 @@ window.runMermaid = runMermaid;</script>
 <span class="n">CAPS_TRACK</span> <span class="o">=</span> <span class="mf">0.08</span>  <span class="c1"># em of letter-spacing on capitals labels</span>
 <span class="n">CODE_EM</span> <span class="o">=</span> <span class="mf">0.92</span>  <span class="c1"># `code` spans inside prose are set at this fraction of the prose size</span>
 <span class="n">MONO_ADVANCE</span> <span class="o">=</span> <span class="mf">0.602</span>  <span class="c1"># em advance of every character of the common monospace faces</span>
+<span class="n">EMOJI_EM</span> <span class="o">=</span> <span class="mf">1.27</span>  <span class="c1"># em advance of an emoji at text sizes</span>
+<span class="n">HORN</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\u031b</span><span class="s2">"</span>  <span class="c1"># drawn beside its letter (Vietnamese), as the caron of a small d, l or t is</span>
+<span class="n">_EMOJI_STYLE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">".</span><span class="se">\ufe0f</span><span class="s2">"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="char_widths">
@@ -759,11 +764,44 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_mark</span><span class="p">(</span><span class="n">ch</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether ``ch`` is drawn on the letter before it, or not at all (an accent, a joiner)."""</span>
+    <span class="k">return</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">category</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Mn"</span><span class="p">,</span> <span class="s2">"Me"</span><span class="p">,</span> <span class="s2">"Cf"</span><span class="p">)</span>
+
+
+<span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">8192</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_em</span><span class="p">(</span><span class="n">ch</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The advance of one character in em: measured, or by its kind for one the table lacks.</span>
+
+<span class="sd">    &gt;&gt;&gt; [_em(ch, "sans", 400) for ch in ("\u0301", "図", "🚀")] == [0, 1, EMOJI_EM]</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="s2">"mono"</span> <span class="k">else</span> <span class="n">_table</span><span class="p">(</span><span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
+    <span class="n">other</span> <span class="o">=</span> <span class="n">MONO_ADVANCE</span> <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="s2">"mono"</span> <span class="k">else</span> <span class="n">table</span><span class="p">[</span><span class="s2">"M"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.8</span>
+    <span class="k">if</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">_is_mark</span><span class="p">(</span><span class="n">ch</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">0.0</span>
+    <span class="k">if</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">east_asian_width</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">EMOJI_EM</span> <span class="k">if</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">category</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"So"</span> <span class="k">else</span> <span class="mf">1.0</span>
+    <span class="n">base</span><span class="p">,</span> <span class="o">*</span><span class="n">marks</span> <span class="o">=</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFD"</span><span class="p">,</span> <span class="n">ch</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="s2">"mono"</span> <span class="ow">or</span> <span class="n">base</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">table</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">other</span>
+    <span class="n">beside</span> <span class="o">=</span> <span class="n">HORN</span> <span class="ow">in</span> <span class="n">marks</span> <span class="ow">or</span> <span class="p">(</span><span class="n">marks</span> <span class="ow">and</span> <span class="n">base</span> <span class="ow">in</span> <span class="s2">"dilt"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span><span class="p">[</span><span class="n">base</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="mf">0.13</span> <span class="k">if</span> <span class="n">beside</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_advance</span><span class="p">(</span><span class="n">s</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="s2">"mono"</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">face</span> <span class="o">==</span> <span class="s2">"mono"</span> <span class="ow">and</span> <span class="n">s</span><span class="o">.</span><span class="n">isascii</span><span class="p">():</span>
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">MONO_ADVANCE</span> <span class="o">*</span> <span class="n">size</span>
-    <span class="n">t</span> <span class="o">=</span> <span class="n">_table</span><span class="p">(</span><span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">t</span><span class="p">[</span><span class="s2">"M"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">size</span>
+    <span class="k">if</span> <span class="n">face</span> <span class="o">!=</span> <span class="s2">"mono"</span><span class="p">:</span>  <span class="c1"># an unknown face is an error, also for no text</span>
+        <span class="n">table</span> <span class="o">=</span> <span class="n">_table</span><span class="p">(</span><span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">isascii</span><span class="p">():</span>
+            <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">table</span><span class="p">[</span><span class="s2">"M"</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.8</span><span class="p">)</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">size</span>
+    <span class="c1"># what is drawn as one character is measured as one: a letter and its accent, and a sign</span>
+    <span class="c1"># with the selector that makes it an emoji</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">_EMOJI_STYLE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"</span><span class="se">\U0001f600</span><span class="s2">"</span><span class="p">,</span> <span class="n">unicodedata</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="s2">"NFC"</span><span class="p">,</span> <span class="n">s</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">_em</span><span class="p">(</span><span class="n">ch</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">s</span><span class="p">)</span> <span class="o">*</span> <span class="n">size</span>
 
 
 <div class="viewcode-block" id="text_width">
@@ -796,42 +834,52 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_reopened</span><span class="p">(</span><span class="n">line</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The backtick the line after ``line`` starts with: one if a code span goes on, or none."""</span>
+    <span class="k">return</span> <span class="s2">"`"</span> <span class="o">*</span> <span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"`"</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_break_word</span><span class="p">(</span>
-    <span class="n">word</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">word</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tick</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Cut a word wider than the column into pieces that fit."""</span>
-    <span class="n">pieces</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="s2">""</span>
+<span class="w">    </span><span class="sd">"""Cut a word wider than the column into pieces that fit. ``tick`` is a backtick if the</span>
+<span class="sd">    word starts inside a code span; it is measured, not returned."""</span>
+    <span class="n">letters</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># each with its marks, which stay with it</span>
     <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">word</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">text_width</span><span class="p">(</span><span class="n">cur</span> <span class="o">+</span> <span class="n">ch</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">letters</span> <span class="ow">and</span> <span class="n">_is_mark</span><span class="p">(</span><span class="n">ch</span><span class="p">):</span>
+            <span class="n">letters</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ch</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">letters</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span>
+    <span class="n">pieces</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="s2">""</span>
+    <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">letters</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">text_width</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span> <span class="o">+</span> <span class="n">ch</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
             <span class="n">pieces</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
-            <span class="n">cur</span> <span class="o">=</span> <span class="n">ch</span>
+            <span class="n">tick</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">_reopened</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span><span class="p">),</span> <span class="n">ch</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">cur</span> <span class="o">+=</span> <span class="n">ch</span>
     <span class="k">return</span> <span class="n">pieces</span> <span class="o">+</span> <span class="p">[</span><span class="n">cur</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_greedy</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">size</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">face</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">weight</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-    <span class="n">lines</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="p">[],</span> <span class="s2">""</span>
+    <span class="c1"># `code` spans are kept balanced on each line: ``tick`` opens a line that starts inside one,</span>
+    <span class="c1"># and is there when the line is measured, so it is measured in the face it is drawn in</span>
+    <span class="n">lines</span><span class="p">,</span> <span class="n">cur</span><span class="p">,</span> <span class="n">tick</span> <span class="o">=</span> <span class="p">[],</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
     <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">text</span><span class="o">.</span><span class="n">split</span><span class="p">():</span>
+        <span class="n">inside</span> <span class="o">=</span> <span class="n">_reopened</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">piece</span> <span class="ow">in</span> <span class="p">(</span>
-            <span class="n">_break_word</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">text_width</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span>
+            <span class="n">_break_word</span><span class="p">(</span><span class="n">word</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">inside</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">text_width</span><span class="p">(</span><span class="n">inside</span> <span class="o">+</span> <span class="n">word</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span>
             <span class="k">else</span> <span class="p">[</span><span class="n">word</span><span class="p">]</span>
         <span class="p">):</span>
             <span class="n">cand</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cur</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">piece</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">cur</span> <span class="k">else</span> <span class="n">piece</span>
-            <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">text_width</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
-                <span class="n">cur</span> <span class="o">=</span> <span class="n">piece</span>
+            <span class="k">if</span> <span class="n">cur</span> <span class="ow">and</span> <span class="n">text_width</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cand</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span><span class="p">)</span>
+                <span class="n">tick</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">_reopened</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span><span class="p">),</span> <span class="n">piece</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">cur</span> <span class="o">=</span> <span class="n">cand</span>
     <span class="k">if</span> <span class="n">cur</span><span class="p">:</span>
-        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">cur</span><span class="p">)</span>
-    <span class="n">out</span><span class="p">,</span> <span class="n">open_tick</span> <span class="o">=</span> <span class="p">[],</span> <span class="kc">False</span>  <span class="c1"># keep `code` spans balanced on each line</span>
-    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
-        <span class="n">s</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"`"</span> <span class="k">if</span> <span class="n">open_tick</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="n">line</span>
-        <span class="n">open_tick</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"`"</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span>
-        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">s</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"`"</span> <span class="k">if</span> <span class="n">open_tick</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">out</span>
+        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tick</span> <span class="o">+</span> <span class="n">cur</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">line</span> <span class="o">+</span> <span class="n">_reopened</span><span class="p">(</span><span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">]</span>
 
 
 <span class="c1">#: Narrower measures :func:`wrap` tries, as fractions of the width, to avoid a one-word</span>

@@ -9,7 +9,8 @@ faces, measured in a browser, in em). The faces are system stacks (`SANS`,
 `MONO`), since an SVG shown as an `<img>` cannot load a web font.
 
 - [`text_width()`](#svgtype.text.text_width), [`caps_width()`](#svgtype.text.caps_width): estimated widths; backticked spans count as
-  mono at `CODE_EM` of the size.
+  mono at `CODE_EM` of the size, an accented letter as its base letter, a Chinese,
+  Japanese or Korean character as one em, an emoji as `EMOJI_EM`.
 - [`wrap()`](#svgtype.text.wrap): greedy word wrap that avoids a one-word last line and breaks over-long
   words; [`wrap_path()`](#svgtype.text.wrap_path) and [`wrap_name()`](#svgtype.text.wrap_name) break monospace paths and identifiers
   only at their separators.
