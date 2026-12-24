@@ -212,3 +212,15 @@ def test_a_band_shows_and_one_outside_the_data_does_not():
     assert svg.count('class="band"') == 1
     assert "in" in [words for *_, words in texts(svg)]
     assert "out" not in [words for *_, words in texts(svg)]
+
+
+def test_include_widens_the_scale_and_changes_nothing_else():
+    data = {"a": [(3, 0.51), (9, 0.52)]}
+    plain, wide = line_chart(data), line_chart(data, include=[0, 1])
+    assert ">0<" not in plain and ">0<" in wide and ">1<" in wide
+    assert line_chart(data, include=()) == plain
+
+
+def test_include_refuses_what_is_not_a_number():
+    with pytest.raises(ValueError, match="include"):
+        line_chart({"a": [(0, 1)]}, include=[float("nan")])
