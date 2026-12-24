@@ -35,7 +35,6 @@ from svgtype.style import (
     TOKENS,
     Rules,
     Theme,
-    _split_selectors,
     merge_themes,
     style_block,
 )
@@ -203,7 +202,7 @@ def _ticks(low: float, high: float, count: int = 4) -> list[float]:
     >>> _ticks(0, 97), _ticks(3, 3)
     ([0.0, 50.0, 100.0], [2.0, 3.0, 4.0])
     """
-    if low == high:
+    if high - low <= 1e-12 * max(abs(low), abs(high)):  # equal, but for rounding
         low, high = low - (abs(low) / 4 or 1), high + (abs(high) / 4 or 1)
         count = 2
     rough = (high - low) / count
@@ -265,15 +264,16 @@ def _link(url: str, inside: str) -> str:
 
 def _with_strokes(rules: Rules, tokens: Theme, drawn: Mapping[str, str]) -> Rules:
     """``rules``, and a stroke rule for each token of ``drawn`` (state to token) without one."""
-    ruled = {part for selector in rules for part in _split_selectors(selector)}
+    colours = merge_themes(tokens)["light"]
     added = {}
     for state, token in drawn.items():
-        if f".s-{token}" in ruled:
+        named = re.compile(rf"(?<![\w-])s-{re.escape(token)}(?![\w-])")
+        if any(named.search(selector) for selector in rules):
             continue
-        if token not in tokens["light"]:
+        if token not in colours:
             raise ValueError(
                 f"the state {state!r} has the token {token!r}, which has no colour; "
-                f"tokens: {', '.join(sorted(tokens['light']))}"
+                f"tokens: {', '.join(sorted(colours))}"
             )
         added[f".s-{token}"] = {"stroke": f"${token}", **_STROKED}
     return {**rules, **added}
@@ -650,8 +650,9 @@ def line_chart(
         )  # fmt: skip
 
     said = []
-    tips: dict[str, list[tuple[float, float, int]]] = {"start": [], "end": []}
-    tip_width = lambda v: text_width(number(v), SMALL, weight=600)
+    tips: dict[str, list[tuple[float, float, int]]] = {
+        "start": [], "end": [], "lone": [],
+    }  # fmt: skip
     for i, (name, run) in enumerate(runs.items()):
         path, last = [], None
         for x, v in run:
@@ -681,25 +682,38 @@ def line_chart(
             f"{name}: {number(first[1])} at {write(first[0])}"
             + (f", {number(end[1])} at {write(end[0])}" if len(known) > 1 else "")
         )
-        # a lone point is an end when its value has no room to its right
-        room = right - x_at(first[0]) >= tip_width(first[1])
-        tips["start" if len(known) > 1 or room else "end"].append(
-            (x_at(first[0]), first[1], i)
-        )
         if len(known) > 1:
+            tips["start"].append((x_at(first[0]), first[1], i))
             tips["end"].append((x_at(end[0]), end[1], i))
+        else:
+            tips["lone"].append((x_at(first[0]), first[1], i))
     # the highest line's value above its end, the lowest's under it; one between them is
-    # left to the scale, where it would sit on another
+    # left to the scale, where it would sit on another. A lone point has no line to read it
+    # by: its value is always written, above or under it, wherever the others leave room
     foot = 0.0  # how far a value reaches under the plot
+    placed: list[tuple[float, float, float]] = []
     for side, found in tips.items():
         found.sort(key=lambda tip: -tip[1])
-        for tip in dict.fromkeys((found[0], found[-1])) if found else ():
+        shown = found if side == "lone" else [*found[:1], *found[1:][-1:]]
+        for tip in shown:
             x, v, _ = tip
-            above = tip == found[0]
-            word, wide = number(v), tip_width(v)
-            anchor = "start" if side == "start" else "end"
-            x = min(x, right - wide) if side == "start" else max(x, left + wide)
-            level = y_at(v) - 8 if above else y_at(v) + 16
+            word = number(v)
+            wide = text_width(word, SMALL, weight=600)
+            if side == "end" or (side == "lone" and x + wide > right):
+                anchor, x = "end", min(max(x, left + wide), right)
+                span = (x - wide, x)
+            else:
+                anchor, x = "start", min(x, right - wide)
+                span = (x, x + wide)
+            level, under = y_at(v) - 8, y_at(v) + 16
+            if side == "lone":
+                near = [at for a, b, at in placed if a < span[1] and b > span[0]]
+                clear = lambda y: min((abs(y - at) for at in near), default=SMALL)
+                if clear(level) < min(clear(under), SMALL):
+                    level = under
+            elif tip != found[0]:
+                level = under
+            placed.append((*span, level))
             foot = max(foot, level + 4 - bottom)
             parts.append(_text(x, level, word, SMALL, "fg tnum rim", anchor, 600))
     ends = [write(x_low)] + ([write(x_high)] if x_high > x_low else [])

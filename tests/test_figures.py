@@ -339,3 +339,62 @@ def test_a_state_with_a_token_nobody_has_is_refused_by_name():
     for selector in (".s-purple", ".s-purple, .other"):
         rules = {**FIGURE_RULES, selector: {"stroke": "#808"}}
         assert "stroke:#808" in status_map([("a", "paused")], states=states, rules=rules)
+
+
+@pytest.mark.parametrize(
+    "series, gone_before",
+    [
+        ({"hi": [(0, 50), (10, 100)], "lo": [(0, 40), (10, 20)], "next": [(10, 60)]}, "60"),
+        ({"hi": [(0, 50), (10, 1000)], "lo": [(0, 40), (10, 20)], "next": [(9, 500)]}, "500"),
+        ({"hi": [(0, 50), (10, 100)], "lo": [(0, 40), (10, 20)], "next": [(10, 1)]}, "20"),
+        ({"a": [(5, 1)], "b": [(5, 2)], "c": [(5, 3)]}, "2"),
+    ],
+)
+def test_a_lone_point_always_has_its_value_and_takes_nobody_elses(series, gone_before):
+    said = [words for *_, words in _tips(line_chart(series))]
+    assert gone_before in said
+    for points in series.values():
+        if len(points) == 1:
+            assert f"{points[0][1]}" in said
+
+
+@pytest.mark.parametrize(
+    "short", [[(9.7, 1000), (10, 1010)], [(0, 1000), (0.3, 1010)], [(9.99, 1), (10, 2)]]
+)
+@pytest.mark.parametrize("width", [200, 360])
+def test_the_values_of_a_short_line_stay_in_the_plot(short, width):
+    svg = line_chart({"a": [(0, 1100), (10, 1200)], "b": short}, width=width)
+    scale_right = max(text_width(w, 11) for w in _scale(svg)) + 12
+    for left, right, words in _tips(svg):
+        assert scale_right <= left and right <= width - 12 + 0.1, words
+
+
+def test_a_value_wider_than_the_plot_ends_at_its_right():
+    svg = line_chart(
+        {"a": [(0, 1234567), (1, 1299999)]}, width=200, number=lambda v: f"EUR {v:,.2f}"
+    )
+    assert all(right <= 200 - 12 + 0.1 for _, right, _ in _tips(svg))
+
+
+@pytest.mark.parametrize("values", [(0.1 + 0.2, 0.3), (1e16, 1e16 + 4), (5, 5)])
+def test_values_equal_but_for_rounding_have_a_scale(values):
+    scale = _scale(line_chart({"a": list(enumerate(values))}))
+    assert len(set(scale)) == len(scale) >= 2
+
+
+@pytest.mark.parametrize(
+    "selector", ["path.s-purple", "svg .s-purple", ".s-purple:not(.x)", '[class="s-purple"]']
+)
+def test_any_rule_that_names_the_class_of_a_state_is_enough(selector):
+    svg = status_map(
+        [("a", "paused")],
+        states={"paused": ("purple", "M5 3v10")},
+        rules={**FIGURE_RULES, selector: {"stroke": "#808", "fill": "none"}},
+    )
+    assert "stroke:#808" in svg and "--purple" not in svg  # yours, and none added
+
+
+def test_a_rule_for_a_longer_name_is_not_enough():
+    rules = {**FIGURE_RULES, ".s-purple-2": {"stroke": "#808"}}
+    with pytest.raises(ValueError, match="no colour"):
+        status_map([("a", "p")], states={"p": ("purple", "M5 3v10")}, rules=rules)
