@@ -398,3 +398,73 @@ def test_a_rule_for_a_longer_name_is_not_enough():
     rules = {**FIGURE_RULES, ".s-purple-2": {"stroke": "#808"}}
     with pytest.raises(ValueError, match="no colour"):
         status_map([("a", "p")], states={"p": ("purple", "M5 3v10")}, rules=rules)
+
+
+def _covered(svg):
+    """The pairs of values written over each other."""
+    tips = [
+        (left, right, float(t.get("y")), words)
+        for (left, right, words), t in zip(
+            _tips(svg),
+            (
+                t
+                for t in ET.fromstring(svg).iter(f"{NS}text")
+                if t.get("class") == "fg tnum rim"
+            ),
+        )
+    ]
+    return [
+        (a[3], b[3])
+        for i, a in enumerate(tips)
+        for b in tips[i + 1 :]
+        if a[0] < b[1] and b[0] < a[1] and abs(a[2] - b[2]) < 10
+    ]
+
+
+@pytest.mark.parametrize(
+    "series",
+    [
+        {"a": [(0, 0), (10, 61)], "b": [(0, 100), (10, 59)], "next": [(10, 60)]},
+        {"a": [(0, 0), (10, 62)], "b": [(0, 100), (10, 55)], "next": [(10, 58)]},
+        {"a": [(5, 1)], "b": [(5, 1.1)], "c": [(5, 1.05)]},
+        {"a": [(0, 5), (10, 5)], "b": [(0, 5.1)], "c": [(10, 5.1)]},
+    ],
+)
+def test_no_value_is_written_over_another(series):
+    svg = line_chart(series)
+    assert not _covered(svg)
+    assert len(list(_tips(svg))) == sum(min(len(points), 2) for points in series.values())
+
+
+def test_a_lone_value_with_room_is_above_its_point_and_to_its_right():
+    svg = line_chart({"a": [(0, 0), (10, 100)], "next": [(5, 20)]})
+    root = ET.fromstring(svg)
+    point = root.find(f".//{NS}circle[@class='f-series2']")
+    word = next(t for t in root.iter(f"{NS}text") if t.text == "20" and "rim" in t.get("class"))
+    assert float(word.get("y")) < float(point.get("cy"))
+    assert word.get("x") == point.get("cx") and word.get("text-anchor") == "start"
+
+
+def test_whole_numbers_that_differ_keep_their_scale():
+    scale = _scale(line_chart({"a": [(0, 10**13), (1, 10**13 + 5)]}))
+    assert scale[0] == "10,000,000,000,000" and scale[-1] == "10,000,000,000,006"
+
+
+@pytest.mark.parametrize("selector", [".s-mut:hover", "path:not(.s-mut)", ".legend .s-mut"])
+def test_a_rule_about_a_token_does_not_take_its_stroke_away(selector):
+    states = {"paused": ("mut", "M5 3v10")}
+    rules = {**FIGURE_RULES, selector: {"stroke-width": "3"}}
+    svg = status_map([("a", "paused")], states=states, rules=rules)
+    assert re.search(r"\.s-mut\{stroke:var\(--mut, [^)]*\);fill:none", svg)
+    assert svg.index(".s-mut{stroke:var(--mut") < svg.index("stroke-width:3")
+
+
+def test_a_longer_name_before_the_class_is_not_enough_either():
+    rules = {**FIGURE_RULES, ".is-purple": {"stroke": "#808"}}
+    with pytest.raises(ValueError, match="no colour"):
+        status_map([("a", "p")], states={"p": ("purple", "M5 3v10")}, rules=rules)
+
+
+def test_a_theme_without_both_modes_is_refused_as_such():
+    with pytest.raises(ValueError, match="light"):
+        status_map([("a", "p")], states={"p": ("mut", "M5 3v10")}, tokens={"dark": {}})
