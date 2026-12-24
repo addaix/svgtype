@@ -141,7 +141,7 @@ def test_wide_characters_are_as_wide_as_they_are_high(text, face):
 
 
 @pytest.mark.parametrize(
-    "accented, plain", [("élève", "eleve"), ("ÀÉÎÕÜ", "AEIOU"), ("Žluťoučký", "Zlutoucky")]
+    "accented, plain", [("élève", "eleve"), ("ÀÉÎÕÜ", "AEIOU"), ("Žučňovský", "Zucnovsky")]
 )
 @pytest.mark.parametrize("face", ["sans", "serif", "sans-i", "mono"])
 def test_an_accented_letter_is_as_wide_as_its_base(accented, plain, face):
@@ -157,7 +157,7 @@ def test_the_two_forms_of_a_hangul_syllable_are_as_wide():
 
 
 def test_what_is_not_drawn_has_no_width():
-    assert text_width("a\u200db\ufe0f", 10) == text_width("ab", 10)
+    assert text_width("a\u200db\u00ad", 10) == text_width("ab", 10)
 
 
 def test_a_letter_the_table_does_not_know_is_still_counted():
@@ -167,3 +167,30 @@ def test_a_letter_the_table_does_not_know_is_still_counted():
 def test_wrap_never_parts_a_letter_from_its_mark():
     for line in wrap(unicodedata.normalize("NFD", "é" * 60), 100, 13):
         assert not unicodedata.combining(line[0])
+
+
+@pytest.mark.parametrize(
+    "text, drawn",
+    [
+        ("⚠️", 1.27), ("❤️", 1.27), ("1️⃣", 1.27), ("🚀", 1.27), ("✅", 1.27),  # at 15 px
+        ("ư", 0.70), ("ơ", 0.68), ("ľ", 0.34), ("ď", 0.70), ("í", 0.28), ("ï", 0.28),
+    ],
+)  # fmt: skip
+def test_what_a_browser_draws_wider_than_its_base_is_not_under_measured(text, drawn):
+    """``drawn``: the widest of the system faces, measured in Chrome, in em."""
+    assert drawn - 0.005 <= text_width(text, 1) <= drawn + 0.12
+
+
+def test_a_line_of_emoji_is_not_taken_for_a_narrow_one():
+    text = "⚠️ stale ⚠️ red ⚠️ late ❤️ ok ⚠️ slow ❤️ good"  # Chrome draws it 321 px wide
+    assert text_width(text, 15) >= 320 and len(wrap(text, 276, 15)) > 1
+
+
+@pytest.mark.parametrize("letter", ["e\u0301", "⚠\ufe0f", "x\u200d"])
+def test_no_column_is_narrow_enough_to_part_a_letter_from_its_mark(letter):
+    assert wrap(letter * 3, 5, 13) == [letter] * 3
+
+
+def test_an_unknown_face_is_an_error_also_for_no_text():
+    with pytest.raises(KeyError, match="faces"):
+        text_width("", 10, "fantasy")

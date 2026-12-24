@@ -10,7 +10,7 @@ faces, measured in a browser, in em). The faces are system stacks (:data:`SANS`,
 
 - :func:`text_width`, :func:`caps_width`: estimated widths; backticked spans count as
   mono at :data:`CODE_EM` of the size, an accented letter as its base letter, a Chinese,
-  Japanese or Korean character as one em.
+  Japanese or Korean character as one em, an emoji as :data:`EMOJI_EM`.
 - :func:`wrap`: greedy word wrap that avoids a one-word last line and breaks over-long
   words; :func:`wrap_path` and :func:`wrap_name` break monospace paths and identifiers
   only at their separators.
@@ -34,7 +34,9 @@ FONTS = {"sans": SANS, "mono": MONO}
 CAPS_TRACK = 0.08  # em of letter-spacing on capitals labels
 CODE_EM = 0.92  # `code` spans inside prose are set at this fraction of the prose size
 MONO_ADVANCE = 0.602  # em advance of every character of the common monospace faces
-WIDE = "\u3000"  # stands for every full-width character: each is one em wide
+EMOJI_EM = 1.27  # em advance of an emoji at text sizes
+HORN = "\u031b"  # drawn beside its letter (Vietnamese), as the caron of a small d, l or t is
+_EMOJI_STYLE = re.compile(".\ufe0f")
 
 
 @lru_cache(maxsize=1)
@@ -59,40 +61,44 @@ def _table(face: str, weight: int) -> dict:
         ) from None
 
 
-@lru_cache(maxsize=4096)
-def _drawn_as(ch: str) -> str:
-    """What to measure for a character the table lacks: ``""`` for a mark drawn on the letter
-    before it, :data:`WIDE` for a full-width one (Chinese, Japanese, Korean), an accented
-    letter's base, else itself.
+def _is_mark(ch: str) -> bool:
+    """Whether ``ch`` is drawn on the letter before it, or not at all (an accent, a joiner)."""
+    return unicodedata.category(ch) in ("Mn", "Me", "Cf")
 
-    >>> [_drawn_as(ch) for ch in ("\u0301", "図", "é", "ß")] == ["", WIDE, "e", "ß"]
+
+@lru_cache(maxsize=8192)
+def _em(ch: str, face: str, weight: int) -> float:
+    """The advance of one character in em: measured, or by its kind for one the table lacks.
+
+    >>> [_em(ch, "sans", 400) for ch in ("\u0301", "図", "🚀")] == [0, 1, EMOJI_EM]
     True
     """
-    if unicodedata.category(ch) in ("Mn", "Me", "Cf"):
-        return ""
+    table = {} if face == "mono" else _table(face, weight)
+    other = MONO_ADVANCE if face == "mono" else table["M"] * 0.8
+    if ch in table:
+        return table[ch]
+    if _is_mark(ch):
+        return 0.0
     if unicodedata.east_asian_width(ch) in ("W", "F"):
-        return WIDE
-    return unicodedata.normalize("NFD", ch)[0]
+        return EMOJI_EM if unicodedata.category(ch) == "So" else 1.0
+    base, *marks = unicodedata.normalize("NFD", ch)
+    if face == "mono" or base not in table:
+        return other
+    beside = HORN in marks or (marks and base in "dilt")
+    return table[base] + (0.13 if beside else 0.0)
 
 
 def _advance(s: str, size: float, face: str, weight: int) -> float:
-    if (
-        not s.isascii()
-    ):  # a letter and its mark are measured as the one character they are
-        s = unicodedata.normalize("NFC", s)
-    if face == "mono":
-        table, other = {}, MONO_ADVANCE
-    else:
+    if face == "mono" and s.isascii():
+        return len(s) * MONO_ADVANCE * size
+    if face != "mono":  # an unknown face is an error, also for no text
         table = _table(face, weight)
-        other = table["M"] * 0.8
-
-    def em(ch: str) -> float:
-        if ch in table or ch.isascii():
-            return table.get(ch, other)
-        ch = _drawn_as(ch)
-        return {"": 0.0, WIDE: 1.0}.get(ch, table.get(ch, other))
-
-    return sum(map(em, s)) * size
+        if s.isascii():
+            return sum(table.get(ch, table["M"] * 0.8) for ch in s) * size
+    # what is drawn as one character is measured as one: a letter and its accent, and a sign
+    # with the selector that makes it an emoji
+    s = _EMOJI_STYLE.sub("\U0001f600", unicodedata.normalize("NFC", s))
+    return sum(_em(ch, face, weight) for ch in s) * size
 
 
 def text_width(text: str, size: float, face: str = "sans", weight: int = 400) -> float:
@@ -129,8 +135,14 @@ def _break_word(
 ) -> list[str]:
     """Cut a word wider than the column into pieces that fit. ``tick`` is a backtick if the
     word starts inside a code span; it is measured, not returned."""
-    pieces, cur = [], ""
+    letters: list[str] = []  # each with its marks, which stay with it
     for ch in word:
+        if letters and _is_mark(ch):
+            letters[-1] += ch
+        else:
+            letters.append(ch)
+    pieces, cur = [], ""
+    for ch in letters:
         if cur and text_width(tick + cur + ch, size, face, weight) > width:
             pieces.append(cur)
             tick, cur = _reopened(tick + cur), ch
