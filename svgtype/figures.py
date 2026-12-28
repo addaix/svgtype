@@ -148,17 +148,16 @@ def _number(value: float, step: Optional[float] = None) -> str:
     return f"{value:.{max(4, _magnitude(value) + 1 + decimals)}g}"
 
 
-def _step(values: Iterable[float], *, tolerance: float = 1e-12) -> Optional[float]:
+def _step(values: Iterable[float]) -> Optional[float]:
     """The smallest difference between values that differ by more than rounding, for
-    :func:`_number` to keep them apart. ``tolerance`` is what counts as rounding, as a
-    share of the largest value.
+    :func:`_number` to keep them apart.
 
     >>> round(_step([1234.9, 1234.6, 2000]), 3), _step([0.1 + 0.2, 0.3])
     (0.3, None)
     """
     ordered = sorted(set(values))
     # rounding is judged against the largest value: a residue beside zero is no step
-    least = tolerance * max(map(abs, ordered), default=0)
+    least = 1e-12 * max(map(abs, ordered), default=0)
     gaps = (b - a for a, b in zip(ordered, ordered[1:]))
     return min((gap for gap in gaps if least < gap < math.inf), default=None)
 
@@ -471,8 +470,7 @@ def bar_chart(
     rows = [(str(label), _finite(v, f"the value of {label!r}")) for label, v in rows]
     limit = _finite(reference[0], "the reference") if reference else 0.0
     written = [v for _, v in rows] + ([limit] if reference else [])
-    # bars are often differences (after less before), which carry more rounding
-    number = number or partial(_number, step=_step(written, tolerance=1e-9))
+    number = number or partial(_number, step=_step(written))
     parts, y = _title(title, width)
     if unit:
         lines = wrap(unit, width - 2 * PAD, SMALL)

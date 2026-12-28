@@ -519,5 +519,13 @@ def test_the_rounding_left_by_a_subtraction_adds_no_decimals():
 
 
 def test_the_rounding_of_a_running_sum_adds_no_decimals():
-    words = _words_of(timeline([(sum([0.01] * 100_000), "a"), (1000, "b")]))
+    total = 0.0
+    for _ in range(100_000):  # sum() is exact from Python 3.12 on
+        total += 0.01
+    words = _words_of(timeline([(total, "a"), (1000, "b")]))
     assert not [w for w in words if w and "999.99" in w and len(w) > 8]
+
+
+def test_a_cent_between_bars_is_told_beside_a_large_one():
+    words = _words_of(bar_chart([("fee", 1500.10), ("tax", 1500.11), ("all", 12_000_000)]))
+    assert "1,500.1" in words and "1,500.11" in words
