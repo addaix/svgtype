@@ -156,12 +156,10 @@ def _step(values: Iterable[float]) -> Optional[float]:
     (0.3, None)
     """
     ordered = sorted(set(values))
-    gaps = (
-        b - a
-        for a, b in zip(ordered, ordered[1:])
-        if b - a > 1e-12 * max(abs(a), abs(b))
-    )
-    return min(gaps, default=None)
+    # rounding is judged against the largest value: a residue beside zero is no step
+    least = 1e-14 * max(map(abs, ordered), default=0)
+    gaps = (b - a for a, b in zip(ordered, ordered[1:]))
+    return min((gap for gap in gaps if least < gap < math.inf), default=None)
 
 
 #: Instants are counted from here; Windows cannot turn an earlier one back by itself.
@@ -403,7 +401,8 @@ def timeline(
         kinds += found
         rows.append((ends, str(label)))
     times = [t for ends, _ in rows for t in ends]
-    dated = _axis_format(kinds, "timeline", times)  # refuses a mixed axis, whoever writes it
+    # refuses a mixed axis, whoever writes it
+    dated = _axis_format(kinds, "timeline", times)
     write = when or dated
     rows.sort(key=lambda row: row[0][0])
     parts, y = _title(title, width)
@@ -622,7 +621,8 @@ def line_chart(
     for run in runs.values():
         known = [x for x, v in run if v is not None]
         labelled += [x for x, _ in (*run[:1], *run[-1:])] + known[:1] + known[-1:]
-    dated = _axis_format(kinds, "line_chart", labelled)  # refuses a mixed axis, whoever writes it
+    # refuses a mixed axis, whoever writes it
+    dated = _axis_format(kinds, "line_chart", labelled)
     write = when or dated
     values = [v for run in runs.values() for _, v in run if v is not None]
     if not values:
