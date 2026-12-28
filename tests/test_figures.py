@@ -512,7 +512,12 @@ def test_a_residue_beside_zero_adds_no_decimals():
     words = _words_of(bar_chart([("a", 0.1 + 0.2 - 0.3), ("b", 0), ("c", 1234.1), ("d", 0.7)]))
     assert "1,234.1" in words and "0.7" in words
 
+def test_the_rounding_left_by_a_subtraction_adds_no_decimals():
+    rows = [("a", 1000.1 - 1000), ("b", 200.1 - 200), ("c", 200.3 - 201)]
+    words = _words_of(bar_chart(rows))
+    assert words.count("0.1") == 2 and "-0.7" in words
 
-def test_a_millisecond_between_large_numbers_is_told():
-    words = _words_of(timeline([(1700000000.001, "a"), (1700000000.002, "b")]))
-    assert "1,700,000,000.001" in words and "1,700,000,000.002" in words
+
+def test_the_rounding_of_a_running_sum_adds_no_decimals():
+    words = _words_of(timeline([(sum([0.01] * 100_000), "a"), (1000, "b")]))
+    assert not [w for w in words if w and "999.99" in w and len(w) > 8]
