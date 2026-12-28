@@ -1,4 +1,4 @@
-> built 2026-12-24 19:35 UTC from bf5e719 (main) · svgtype 0.0.6. Details: build_info.json
+> built 2026-12-28 04:55 UTC from ea6721a (main) · svgtype 0.0.7. Details: build_info.json
 
 # index.html.md
 
@@ -154,13 +154,14 @@ True
 | [`wrap_name`](_autosummary/svgtype.html.md#svgtype.wrap_name)(name, width, size)                         | Wrap a monospace identifier, breaking only after `_`, `-`, `.` or `/`.                               |
 | [`wrap_path`](_autosummary/svgtype.html.md#svgtype.wrap_path)(path, width, size)                         | Wrap a monospace path list, breaking only after `/` or a space.                                      |
 
-### svgtype.bar_chart(rows, \*, title='', unit='', reference=None, number=<function \_number>, width=360, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
+### svgtype.bar_chart(rows, `*`, title='', unit='', reference=None, number=None, width=360, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
 
 Horizontal bars from one zero line: `rows` are `(label, value)`, in your order.
 
 Each bar has its value at its end; a negative one runs to the left. `unit` is written
 once, under the title. `reference` is `(value, name)`: a limit or a target, drawn as
-a dashed line across the bars. `number` writes a value.
+a dashed line across the bars. `number` writes a value; without it, values that
+differ read differently.
 
 ```pycon
 >>> svg = bar_chart([("north", 25), ("south", 4)], unit="items", reference=(20, "target"))
@@ -482,13 +483,14 @@ a number, a date, or an ISO date or time as text.
 
 alias of [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`date`](https://docs.python.org/3/library/datetime.html#datetime.date) | [`datetime`](https://docs.python.org/3/library/datetime.html#datetime.datetime) | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### svgtype.figures.bar_chart(rows, \*, title='', unit='', reference=None, number=<function \_number>, width=360, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
+### svgtype.figures.bar_chart(rows, `*`, title='', unit='', reference=None, number=None, width=360, scope='fig', tokens={'dark': {'bad': '#eb6263', 'bg': '#121315', 'border': '#2b2c31', 'busy': '#338ced', 'chip': '#191a1d', 'fg': '#ececef', 'good': '#0aac23', 'mut': '#a3a4ae', 'series1': '#338ced', 'series2': '#e76624', 'series3': '#00a888', 'soft': '#1c1d21', 'strong': '#6e6f7a', 'warn': '#fbb315'}, 'light': {'bad': '#c93030', 'bg': '#fcfcfb', 'border': '#e3e3e7', 'busy': '#257de0', 'chip': '#ffffff', 'fg': '#17181b', 'good': '#0a8a1c', 'mut': '#5c5d66', 'series1': '#257de0', 'series2': '#f47230', 'series3': '#00b894', 'soft': '#f1f1f3', 'strong': '#8b8c96', 'warn': '#a86200'}}, rules={'.band': {'fill': '$strong', 'fill-opacity': '0.18'}, '.cardf': {'fill': '$bg'}, '.f-series1': {'fill': '$series1'}, '.f-series2': {'fill': '$series2'}, '.f-series3': {'fill': '$series3'}, '.fg': {'fill': '$fg'}, '.mono': {'font-family': "ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace"}, '.mut': {'fill': '$mut'}, '.rim': {'paint-order': 'stroke', 'stroke': '$bg', 'stroke-width': '3'}, '.rule': {'stroke': '$border'}, '.rule2': {'stroke': '$strong'}, '.s-bad': {'fill': 'none', 'stroke': '$bad', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-busy': {'fill': 'none', 'stroke': '$busy', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-good': {'fill': 'none', 'stroke': '$good', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series1': {'fill': 'none', 'stroke': '$series1', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series2': {'fill': 'none', 'stroke': '$series2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-series3': {'fill': 'none', 'stroke': '$series3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-strong': {'fill': 'none', 'stroke': '$strong', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.s-warn': {'fill': 'none', 'stroke': '$warn', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, '.tnum': {'font-variant-numeric': 'tabular-nums'}, 'text': {'font-family': "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"}}, var_prefix='')
 
 Horizontal bars from one zero line: `rows` are `(label, value)`, in your order.
 
 Each bar has its value at its end; a negative one runs to the left. `unit` is written
 once, under the title. `reference` is `(value, name)`: a limit or a target, drawn as
-a dashed line across the bars. `number` writes a value.
+a dashed line across the bars. `number` writes a value; without it, values that
+differ read differently.
 
 ```pycon
 >>> svg = bar_chart([("north", 25), ("south", 4)], unit="items", reference=(20, "target"))
@@ -811,18 +813,18 @@ Wrap a monospace path list, breaking only after `/` or a space.
 
 # About this build
 
-This documentation was built on **2026-12-24 19:35 UTC** from commit bf5e719 on branch main, for **svgtype 0.0.6** (from pyproject.toml).
+This documentation was built on **2026-12-28 04:55 UTC** from commit ea6721a on branch main, for **svgtype 0.0.7** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install svgtype` gives newer code than these docs describe.
+- The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install svgtype` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | bf5e719b228d04990e09b21f0f53c1c31e780d21 |
+| Commit              | ea6721a365b45b5c30976ec8fc7f69a71d8c27f2 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -833,15 +835,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/svgtype                                                                |
-| Run          | 51653743276                                                                   |
+| Run          | 52227446066                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | bf5e719b228d04990e09b21f0f53c1c31e780d21 (in the history of the built commit) |
+| Event commit | ea6721a365b45b5c30976ec8fc7f69a71d8c27f2 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -860,14 +862,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.7, newer than the documented version (0.0.6).
+Latest release: 0.0.8, newer than the documented version (0.0.7).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/svgtype && cd svgtype
-git checkout bf5e719b228d04990e09b21f0f53c1c31e780d21
-pip install "epythet==0.2.32"
+git checkout ea6721a365b45b5c30976ec8fc7f69a71d8c27f2
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+    <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.6" />
+  <meta name="docsearch:version" content="0.0.7" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -848,6 +848,20 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">value</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="nb">max</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="n">_magnitude</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">decimals</span><span class="p">)</span><span class="si">}</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_step</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The smallest difference between values that differ by more than rounding, for</span>
+<span class="sd">    :func:`_number` to keep them apart.</span>
+
+<span class="sd">    &gt;&gt;&gt; round(_step([1234.9, 1234.6, 2000]), 3), _step([0.1 + 0.2, 0.3])</span>
+<span class="sd">    (0.3, None)</span>
+<span class="sd">    """</span>
+    <span class="n">ordered</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+    <span class="c1"># rounding is judged against the largest value: a residue beside zero is no step</span>
+    <span class="n">least</span> <span class="o">=</span> <span class="mf">1e-12</span> <span class="o">*</span> <span class="nb">max</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">abs</span><span class="p">,</span> <span class="n">ordered</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">gaps</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ordered</span><span class="p">,</span> <span class="n">ordered</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span>
+    <span class="k">return</span> <span class="nb">min</span><span class="p">((</span><span class="n">gap</span> <span class="k">for</span> <span class="n">gap</span> <span class="ow">in</span> <span class="n">gaps</span> <span class="k">if</span> <span class="n">least</span> <span class="o">&lt;</span> <span class="n">gap</span> <span class="o">&lt;</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+
 <span class="c1">#: Instants are counted from here; Windows cannot turn an earlier one back by itself.</span>
 <span class="n">_EPOCH</span> <span class="o">=</span> <span class="n">datetime</span><span class="p">(</span><span class="mi">1970</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">tzinfo</span><span class="o">=</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
 
@@ -885,13 +899,16 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">_finite</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">what</span><span class="p">),</span> <span class="s2">"number"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_axis_format</span><span class="p">(</span><span class="n">kinds</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""How the points of one axis are written; they must all be numbers or all be dates."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_axis_format</span><span class="p">(</span>
+    <span class="n">kinds</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">written</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""How the points of one axis are written; they must all be numbers or all be dates.</span>
+<span class="sd">    ``written`` are the points that get a label: numbers that differ read differently."""</span>
     <span class="n">kinds</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">kinds</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"number"</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">kinds</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2">: numbers and dates cannot share an axis"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">_number</span>
+        <span class="k">return</span> <span class="n">partial</span><span class="p">(</span><span class="n">_number</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">_step</span><span class="p">(</span><span class="n">written</span><span class="p">))</span>
     <span class="n">form</span> <span class="o">=</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2">"</span> <span class="k">if</span> <span class="n">kinds</span> <span class="o">&lt;=</span> <span class="p">{</span><span class="s2">"day"</span><span class="p">}</span> <span class="k">else</span> <span class="s2">"%Y-%m-</span><span class="si">%d</span><span class="s2"> %H:%M"</span>
     <span class="k">return</span> <span class="k">lambda</span> <span class="n">at</span><span class="p">:</span> <span class="p">(</span><span class="n">_EPOCH</span> <span class="o">+</span> <span class="n">timedelta</span><span class="p">(</span><span class="n">seconds</span><span class="o">=</span><span class="n">at</span><span class="p">))</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">form</span><span class="p">)</span>
 
@@ -1088,7 +1105,9 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">!r}</span><span class="s2"> ends before it starts"</span><span class="p">)</span>
         <span class="n">kinds</span> <span class="o">+=</span> <span class="n">found</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">ends</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">)))</span>
-    <span class="n">dated</span> <span class="o">=</span> <span class="n">_axis_format</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="s2">"timeline"</span><span class="p">)</span>  <span class="c1"># refuses a mixed axis, whoever writes it</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">ends</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ends</span><span class="p">]</span>
+    <span class="c1"># refuses a mixed axis, whoever writes it</span>
+    <span class="n">dated</span> <span class="o">=</span> <span class="n">_axis_format</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="s2">"timeline"</span><span class="p">,</span> <span class="n">times</span><span class="p">)</span>
     <span class="n">write</span> <span class="o">=</span> <span class="n">when</span> <span class="ow">or</span> <span class="n">dated</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">parts</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>
@@ -1137,7 +1156,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">title</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
     <span class="n">reference</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">number</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_number</span><span class="p">,</span>
+    <span class="n">number</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">[[</span><span class="nb">float</span><span class="p">],</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">width</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">WIDTH</span><span class="p">,</span>
     <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"fig"</span><span class="p">,</span>
     <span class="n">tokens</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">=</span> <span class="n">FIGURE_TOKENS</span><span class="p">,</span>
@@ -1148,7 +1167,8 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    Each bar has its value at its end; a negative one runs to the left. ``unit`` is written</span>
 <span class="sd">    once, under the title. ``reference`` is ``(value, name)``: a limit or a target, drawn as</span>
-<span class="sd">    a dashed line across the bars. ``number`` writes a value.</span>
+<span class="sd">    a dashed line across the bars. ``number`` writes a value; without it, values that</span>
+<span class="sd">    differ read differently.</span>
 
 <span class="sd">    &gt;&gt;&gt; svg = bar_chart([("north", 25), ("south", 4)], unit="items", reference=(20, "target"))</span>
 <span class="sd">    &gt;&gt;&gt; "target: 20" in svg and svg.count('class="f-series1"')</span>
@@ -1157,6 +1177,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">_check_width</span><span class="p">(</span><span class="n">width</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">),</span> <span class="n">_finite</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"the value of </span><span class="si">{</span><span class="n">label</span><span class="si">!r}</span><span class="s2">"</span><span class="p">))</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span>
     <span class="n">limit</span> <span class="o">=</span> <span class="n">_finite</span><span class="p">(</span><span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">"the reference"</span><span class="p">)</span> <span class="k">if</span> <span class="n">reference</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">written</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">]</span> <span class="o">+</span> <span class="p">([</span><span class="n">limit</span><span class="p">]</span> <span class="k">if</span> <span class="n">reference</span> <span class="k">else</span> <span class="p">[])</span>
+    <span class="n">number</span> <span class="o">=</span> <span class="n">number</span> <span class="ow">or</span> <span class="n">partial</span><span class="p">(</span><span class="n">_number</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="n">_step</span><span class="p">(</span><span class="n">written</span><span class="p">))</span>
     <span class="n">parts</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">_title</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">unit</span><span class="p">:</span>
         <span class="n">lines</span> <span class="o">=</span> <span class="n">wrap</span><span class="p">(</span><span class="n">unit</span><span class="p">,</span> <span class="n">width</span> <span class="o">-</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">PAD</span><span class="p">,</span> <span class="n">SMALL</span><span class="p">)</span>
@@ -1305,7 +1327,13 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the band </span><span class="si">{</span><span class="n">label</span><span class="si">!r}</span><span class="s2"> ends before it starts"</span><span class="p">)</span>
         <span class="n">kinds</span> <span class="o">+=</span> <span class="p">[</span><span class="n">k1</span><span class="p">,</span> <span class="n">k2</span><span class="p">]</span>
         <span class="n">shaded</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">)))</span>
-    <span class="n">dated</span> <span class="o">=</span> <span class="n">_axis_format</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="s2">"line_chart"</span><span class="p">)</span>  <span class="c1"># refuses a mixed axis, whoever writes it</span>
+    <span class="c1"># labelled: the ends of the axis, of each line and of each band</span>
+    <span class="n">labelled</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">shaded</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">run</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="n">labelled</span> <span class="o">+=</span> <span class="p">[</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="p">(</span><span class="o">*</span><span class="n">run</span><span class="p">[:</span><span class="mi">1</span><span class="p">],</span> <span class="o">*</span><span class="n">run</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:])]</span> <span class="o">+</span> <span class="n">known</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">known</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]</span>
+    <span class="c1"># refuses a mixed axis, whoever writes it</span>
+    <span class="n">dated</span> <span class="o">=</span> <span class="n">_axis_format</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="s2">"line_chart"</span><span class="p">,</span> <span class="n">labelled</span><span class="p">)</span>
     <span class="n">write</span> <span class="o">=</span> <span class="n">when</span> <span class="ow">or</span> <span class="n">dated</span>
     <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">run</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">values</span><span class="p">:</span>

@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T19:35:09Z",
+  "built_at": "2026-12-28T04:55:33Z",
   "package": {
     "name": "svgtype",
-    "version": "0.0.6",
+    "version": "0.0.7",
     "display_name": "svgtype",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "bf5e719b228d04990e09b21f0f53c1c31e780d21",
-    "short_commit": "bf5e719",
+    "commit": "ea6721a365b45b5c30976ec8fc7f69a71d8c27f2",
+    "short_commit": "ea6721a",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/addaix/svgtype",
-    "commit_url": "https://github.com/addaix/svgtype/commit/bf5e719b228d04990e09b21f0f53c1c31e780d21",
+    "commit_url": "https://github.com/addaix/svgtype/commit/ea6721a365b45b5c30976ec8fc7f69a71d8c27f2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "addaix/svgtype",
-    "sha": "bf5e719b228d04990e09b21f0f53c1c31e780d21",
+    "sha": "ea6721a365b45b5c30976ec8fc7f69a71d8c27f2",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51653743276",
-    "run_url": "https://github.com/addaix/svgtype/actions/runs/51653743276",
+    "run_id": "52227446066",
+    "run_url": "https://github.com/addaix/svgtype/actions/runs/52227446066",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.32",
+    "epythet": "0.2.36",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.7",
+    "latest": "0.0.8",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/addaix/svgtype && cd svgtype\ngit checkout bf5e719b228d04990e09b21f0f53c1c31e780d21\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/addaix/svgtype && cd svgtype\ngit checkout ea6721a365b45b5c30976ec8fc7f69a71d8c27f2\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install svgtype` gives newer code than these docs describe."
+      "The documented version (0.0.7) is behind the latest release on PyPI (0.0.8): `pip install svgtype` gives newer code than these docs describe."
     ]
   }
 }
