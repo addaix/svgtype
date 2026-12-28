@@ -148,6 +148,22 @@ def _number(value: float, step: Optional[float] = None) -> str:
     return f"{value:.{max(4, _magnitude(value) + 1 + decimals)}g}"
 
 
+def _step(values: Iterable[float]) -> Optional[float]:
+    """The smallest difference between values that differ by more than rounding, for
+    :func:`_number` to keep them apart.
+
+    >>> round(_step([1234.9, 1234.6, 2000]), 3), _step([0.1 + 0.2, 0.3])
+    (0.3, None)
+    """
+    ordered = sorted(set(values))
+    gaps = (
+        b - a
+        for a, b in zip(ordered, ordered[1:])
+        if b - a > 1e-12 * max(abs(a), abs(b))
+    )
+    return min(gaps, default=None)
+
+
 #: Instants are counted from here; Windows cannot turn an earlier one back by itself.
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
@@ -185,13 +201,16 @@ def _instant(value: When, what: str) -> tuple[float, str]:
     return _finite(value, what), "number"
 
 
-def _axis_format(kinds: Iterable[str], what: str) -> Callable[[float], str]:
-    """How the points of one axis are written; they must all be numbers or all be dates."""
+def _axis_format(
+    kinds: Iterable[str], what: str, written: Iterable[float]
+) -> Callable[[float], str]:
+    """How the points of one axis are written; they must all be numbers or all be dates.
+    ``written`` are the points that get a label: numbers that differ read differently."""
     kinds = set(kinds)
     if "number" in kinds:
         if len(kinds) > 1:
             raise ValueError(f"{what}: numbers and dates cannot share an axis")
-        return _number
+        return partial(_number, step=_step(written))
     form = "%Y-%m-%d" if kinds <= {"day"} else "%Y-%m-%d %H:%M"
     return lambda at: (_EPOCH + timedelta(seconds=at)).strftime(form)
 
@@ -383,7 +402,8 @@ def timeline(
             raise ValueError(f"{label!r} ends before it starts")
         kinds += found
         rows.append((ends, str(label)))
-    dated = _axis_format(kinds, "timeline")  # refuses a mixed axis, whoever writes it
+    times = [t for ends, _ in rows for t in ends]
+    dated = _axis_format(kinds, "timeline", times)  # refuses a mixed axis, whoever writes it
     write = when or dated
     rows.sort(key=lambda row: row[0][0])
     parts, y = _title(title, width)
@@ -429,7 +449,7 @@ def bar_chart(
     title: str = "",
     unit: str = "",
     reference: Optional[tuple[float, str]] = None,
-    number: Callable[[float], str] = _number,
+    number: Optional[Callable[[float], str]] = None,
     width: float = WIDTH,
     scope: str = "fig",
     tokens: Theme = FIGURE_TOKENS,
@@ -440,7 +460,8 @@ def bar_chart(
 
     Each bar has its value at its end; a negative one runs to the left. ``unit`` is written
     once, under the title. ``reference`` is ``(value, name)``: a limit or a target, drawn as
-    a dashed line across the bars. ``number`` writes a value.
+    a dashed line across the bars. ``number`` writes a value; without it, values that
+    differ read differently.
 
     >>> svg = bar_chart([("north", 25), ("south", 4)], unit="items", reference=(20, "target"))
     >>> "target: 20" in svg and svg.count('class="f-series1"')
@@ -449,6 +470,8 @@ def bar_chart(
     _check_width(width)
     rows = [(str(label), _finite(v, f"the value of {label!r}")) for label, v in rows]
     limit = _finite(reference[0], "the reference") if reference else 0.0
+    written = [v for _, v in rows] + ([limit] if reference else [])
+    number = number or partial(_number, step=_step(written))
     parts, y = _title(title, width)
     if unit:
         lines = wrap(unit, width - 2 * PAD, SMALL)
@@ -594,7 +617,12 @@ def line_chart(
             raise ValueError(f"the band {label!r} ends before it starts")
         kinds += [k1, k2]
         shaded.append((a, b, str(label)))
-    dated = _axis_format(kinds, "line_chart")  # refuses a mixed axis, whoever writes it
+    # labelled: the ends of the axis, of each line and of each band
+    labelled = [t for a, b, _ in shaded for t in (a, b)]
+    for run in runs.values():
+        known = [x for x, v in run if v is not None]
+        labelled += [x for x, _ in (*run[:1], *run[-1:])] + known[:1] + known[-1:]
+    dated = _axis_format(kinds, "line_chart", labelled)  # refuses a mixed axis, whoever writes it
     write = when or dated
     values = [v for run in runs.values() for _, v in run if v is not None]
     if not values:
