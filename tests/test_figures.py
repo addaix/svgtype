@@ -471,3 +471,61 @@ def test_a_longer_name_before_the_class_is_not_enough_either():
 def test_a_theme_without_both_modes_is_refused_as_such():
     with pytest.raises(ValueError, match="light"):
         status_map([("a", "p")], states={"p": ("mut", "M5 3v10")}, tokens={"dark": {}})
+
+
+def _words_of(svg):
+    return [t.text for t in ET.fromstring(svg).iter(f"{NS}text")]
+
+
+def test_bars_that_differ_read_differently():
+    words = _words_of(bar_chart([("a", 1234.6), ("b", 1234.9)]))
+    assert "1,234.6" in words and "1,234.9" in words
+
+
+def test_a_reference_near_a_bar_reads_differently():
+    words = _words_of(bar_chart([("a", 1234.9)], reference=(1234.6, "limit")))
+    assert "1,234.9" in words and "limit: 1,234.6" in words
+
+
+def test_the_ends_of_a_numeric_axis_read_differently():
+    words = _words_of(line_chart({"a": [(1000.2, 1), (1000.8, 2)]}))
+    assert "1,000.2" in words and "1,000.8" in words
+
+
+def test_a_band_on_a_numeric_axis_reads_with_its_own_ends():
+    svg = line_chart({"a": [(1000, 1), (2000, 2)]}, bands=[(1200.2, 1200.8, "b")])
+    assert "b: 1,200.2 to 1,200.8" in svg
+
+
+def test_numbered_events_that_differ_read_differently():
+    svg = timeline([(1000.2, "a"), (1000.8, "b")])
+    words = _words_of(svg)
+    assert "1,000.2" in words and "1,000.8" in words
+
+
+def test_a_difference_that_is_only_rounding_adds_no_decimals():
+    words = _words_of(bar_chart([("a", 0.1 + 0.2), ("b", 0.3), ("c", 1500.0)]))
+    assert words.count("0.3") == 2 and "1,500" in words
+
+
+def test_a_residue_beside_zero_adds_no_decimals():
+    words = _words_of(bar_chart([("a", 0.1 + 0.2 - 0.3), ("b", 0), ("c", 1234.1), ("d", 0.7)]))
+    assert "1,234.1" in words and "0.7" in words
+
+def test_the_rounding_left_by_a_subtraction_adds_no_decimals():
+    rows = [("a", 1000.1 - 1000), ("b", 200.1 - 200), ("c", 200.3 - 201)]
+    words = _words_of(bar_chart(rows))
+    assert words.count("0.1") == 2 and "-0.7" in words
+
+
+def test_the_rounding_of_a_running_sum_adds_no_decimals():
+    total = 0.0
+    for _ in range(100_000):  # sum() is exact from Python 3.12 on
+        total += 0.01
+    words = _words_of(timeline([(total, "a"), (1000, "b")]))
+    assert not [w for w in words if w and "999.99" in w and len(w) > 8]
+
+
+def test_a_cent_between_bars_is_told_beside_a_large_one():
+    words = _words_of(bar_chart([("fee", 1500.10), ("tax", 1500.11), ("all", 12_000_000)]))
+    assert "1,500.1" in words and "1,500.11" in words
